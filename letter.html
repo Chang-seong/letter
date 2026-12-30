@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 보안: 이 페이지는 구글 폰트 외에는 어떤 외부 주소에도 접속하거나 데이터를 보낼 수 없어요 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>편지가 도착했어요</title>
+<meta name="theme-color" content="#fbe3e7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="편지가 도착했어요">
+<meta property="og:description" content="봉투를 눌러 편지를 열어보세요">
+<!-- 카톡 미리보기 이미지를 쓰고 싶다면 아래 주석을 풀고 업로드한 이미지 주소를 넣으세요 -->
+<!-- <meta property="og:image" content="https://내사이트주소/og.png"> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&family=Nanum+Gothic:wght@400;700&family=Gowun+Batang&family=Nanum+Myeongjo&family=Nanum+Brush+Script&family=Gamja+Flower&display=swap" rel="stylesheet">
+<style>
+  :root{--pink:#ec6a8f;--ink:#5b4a4f;--bg:#fbf4f2;--line:#f0dfe2}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gowun Dodum",system-ui,-apple-system,sans-serif}
+  body{min-height:100vh;min-height:100dvh}
+  [hidden]{display:none!important}
+
+  /* ---------- 편지 쓰기 화면 ---------- */
+  .wrap{max-width:520px;margin:0 auto;padding:22px 18px 70px}
+  header h1{font-family:Jua,sans-serif;font-weight:400;font-size:27px;margin:6px 0 6px;color:var(--pink)}
+  header p{margin:0 0 18px;font-size:14px;line-height:1.55;opacity:.75}
+  .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(236,106,143,.08);margin-bottom:14px}
+  .f{display:block;font-size:13.5px;font-weight:700;margin:14px 0 7px}
+  .card>.f:first-child{margin-top:0}
+  input[type=text],input[type=password],input[type=datetime-local],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;background:#fffafa;color:inherit;outline:none;transition:border-color .2s}
+  input[type=text]:focus,input[type=datetime-local]:focus,textarea:focus{border-color:var(--pink)}
+  input[type=datetime-local]{min-height:48px;-webkit-appearance:none;appearance:none}
+  .modebar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px dashed #f3b6c5;border-radius:14px;padding:13px 15px;margin:0 0 16px;color:var(--pink);font-weight:700;font-size:14.5px;text-decoration:none;line-height:1.4}
+  .note{background:#fff0f4;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:14px;color:#b84a66}
+  .desc{font-size:13px;opacity:.72;line-height:1.55;margin:-2px 0 10px}
+  .item{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f6e6ea}
+  .item img{width:52px;aspect-ratio:2/3;object-fit:cover;object-position:top;border-radius:6px;background:#f6eeeb;flex:none}
+  .item .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:14.5px}
+  .item .meta span{font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .ops{display:flex;gap:4px;flex:none}
+  .item .ops button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+  .lockbox{margin-top:28px}
+  .cd{font-family:Jua,sans-serif;font-size:34px;color:var(--pink);letter-spacing:1px}
+  .ldate{font-size:14px;opacity:.7;margin-top:6px}
+  .btitle{font-family:Jua,sans-serif;font-weight:400;font-size:26px;color:var(--pink);text-align:center;margin:12px 0 4px}
+  .bsub{text-align:center;font-size:14px;opacity:.7;margin:0 0 6px}
+  .bitem{margin-top:30px}
+  .bfrom{font-family:Jua,sans-serif;font-size:18px;margin:0 4px 9px;color:#8a5a66}
+  .btn.small{padding:12px;font-size:15px}
+  .btn:disabled{opacity:.6}
+  .pwfields{margin-top:10px;display:grid;gap:8px}
+  .pwcard{width:min(86vw,340px);background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(236,106,143,.15);text-align:left}
+  .pwhint{font-size:13.5px;background:#fff6f8;border-radius:10px;padding:10px 12px;margin-bottom:10px;line-height:1.5;word-break:break-all}
+  .pwerr{color:#c0566f;font-size:13px;min-height:18px;margin-top:8px;text-align:center}
+  .lockico{width:64px;height:64px;margin:0 auto 18px}
+  textarea{min-height:210px;resize:vertical;line-height:1.65}
+  .count{font-size:12px;opacity:.55;text-align:right;margin-top:4px}
+  .themes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .theme{flex:0 0 38%;scroll-snap-align:start;border:2.5px solid transparent;border-radius:16px;padding:6px 6px 9px;cursor:pointer;background:#fff6f7;text-align:center;font-size:13.5px;transition:.2s}
+  .theme.on{border-color:var(--pink);background:#fff}
+  .theme img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:top;border-radius:11px;display:block;margin-bottom:7px;background:#f6eeeb}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);border-radius:999px;padding:8px 15px;background:#fff;cursor:pointer;font-size:16px;color:var(--ink)}
+  .chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin-top:16px;line-height:1.45;cursor:pointer}
+  .check input{width:19px;height:19px;accent-color:var(--pink);margin:1px 0 0;flex:none}
+  .preview img{width:100%;border-radius:14px;display:block;box-shadow:0 6px 24px rgba(0,0,0,.08);background:#f6eeeb;min-height:200px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:15px;padding:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;background:var(--pink);color:#fff;margin-top:10px;text-decoration:none;box-shadow:0 6px 16px rgba(236,106,143,.25)}
+  .btn:active{transform:scale(.98)}
+  .btn.sub{background:#fff;color:var(--pink);border:1.5px solid var(--pink);box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--ink);opacity:.7;font-weight:400;font-size:15px;box-shadow:none}
+  .linkbox{word-break:break-all;font-size:12px;background:#fff6f8;border-radius:10px;padding:10px;max-height:84px;overflow:auto;line-height:1.5}
+  .warn{font-size:12.5px;line-height:1.55;color:#b84a66;background:#fff0f3;padding:10px 12px;border-radius:10px;margin-top:12px}
+  .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(70,45,52,.93);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:99;max-width:92vw;text-align:center;line-height:1.4}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 받는 사람 화면 ---------- */
+  #viewer{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fde4e8 0%,#fbf4f2 70%)}
+  .inapp{position:sticky;top:0;z-index:10;background:#fff;font-size:13px;line-height:1.5;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .inapp button{flex:none;border:0;background:var(--pink);color:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700}
+  .env-stage{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .5s}
+  .env-stage.out{opacity:0}
+  .env-msg{font-family:Jua,sans-serif;font-size:24px;color:var(--pink);margin-bottom:8px}
+  .env-sub{font-size:14px;opacity:.65;margin-bottom:34px}
+  .env-from{font-size:14px;opacity:.7;margin-top:30px;min-height:20px}
+  .envelope{position:relative;width:min(78vw,330px);aspect-ratio:1.45;cursor:pointer;perspective:900px;animation:float 3.2s ease-in-out infinite}
+  .envelope.open{animation:none}
+  .envelope .back{position:absolute;inset:0;background:#f0a1b1;border-radius:16px;z-index:1;box-shadow:0 16px 34px rgba(236,106,143,.28)}
+  .envelope .paper{position:absolute;left:8%;right:8%;top:9%;bottom:7%;background:#fffaf9 repeating-linear-gradient(180deg,transparent 0 17px,#f6dfe3 17px 18px);border-radius:8px;z-index:2;transition:transform .9s .35s cubic-bezier(.3,.8,.3,1)}
+  .envelope .front{position:absolute;inset:0;background:#f8c3cc;border-radius:16px;z-index:3;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+  .envelope .flap{position:absolute;left:0;right:0;top:0;height:60%;background:#f4adbb;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;transition:transform .55s ease,z-index 0s .3s;border-radius:16px 16px 0 0;z-index:4}
+  .envelope .seal{position:absolute;left:50%;top:53%;width:58px;height:58px;transform:translate(-50%,-50%);z-index:5;transition:opacity .25s;filter:drop-shadow(0 3px 5px rgba(180,60,90,.25))}
+  .envelope.open .flap{transform:rotateX(180deg);z-index:1}
+  .envelope.open .seal{opacity:0}
+  .envelope.open .paper{transform:translateY(-48%)}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+  .tap{margin-top:30px;font-size:13px;color:var(--pink);animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .letter-stage{max-width:520px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom));opacity:0;transform:translateY(18px);transition:.7s}
+  .letter-stage.show{opacity:1;transform:none}
+  .letter-stage img{width:100%;display:block;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+  .tip{font-size:13px;opacity:.7;text-align:center;margin:14px 6px 0;line-height:1.6}
+  .err{padding:60px 24px;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+
+<!-- ================= 편지 쓰기 ================= -->
+<div id="editor" class="wrap" hidden>
+  <header>
+    <h1>마음을 담은 모바일 편지</h1>
+    <p>편지를 쓰고 링크로 보내면, 받는 사람이 봉투를 열어 읽고<br>편지를 이미지로 갤러리에 저장할 수 있어요.</p>
+  </header>
+  <a class="modebar" id="modebar" href="#collect"><span>여러 명의 편지를 모아서<br>생일에 링크 하나로 보내기</span><span>→</span></a>
+  <div class="note" id="cnote" hidden></div>
+
+  <div class="card">
+    <label class="f">편지지 고르기 <span style="font-weight:400;opacity:.6">(옆으로 넘겨서 8가지)</span></label>
+    <div class="themes" id="themes"></div>
+  </div>
+
+  <div class="card">
+    <label class="f" for="in-ti">제목</label>
+    <input id="in-ti" type="text" maxlength="24">
+    <label class="f" for="in-to">받는 사람</label>
+    <input id="in-to" type="text" maxlength="20" placeholder="예) 사랑하는 지수">
+    <label class="f" for="in-b">편지 내용</label>
+    <textarea id="in-b" maxlength="1500" placeholder="마음을 담아 적어주세요"></textarea>
+    <div class="count" id="cnt">0 / 1500</div>
+    <div class="row">
+      <div><label class="f" for="in-f">보내는 사람</label><input id="in-f" type="text" maxlength="20" placeholder="예) 민지가"></div>
+      <div><label class="f" for="in-d">날짜</label><input id="in-d" type="text" maxlength="20"></div>
+    </div>
+    <label class="f">글씨체</label>
+    <div class="chips" id="fonts"></div>
+    <label class="check"><input type="checkbox" id="in-s" checked><span>받는 사람이 봉투를 열면 바로 이미지 저장 창 띄우기</span></label>
+    <div id="pwopt">
+      <label class="check"><input type="checkbox" id="in-pwon"><span>비밀번호 걸기 (링크가 새어나가도 비밀번호 없이는 못 읽어요)</span></label>
+      <div class="pwfields" id="pwfields" hidden>
+        <input id="in-pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호 (6자 이상, 길수록 안전)">
+        <input id="in-pwh" type="text" maxlength="40" placeholder="힌트 (선택, 누구나 볼 수 있어요)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card preview">
+    <label class="f">미리보기</label>
+    <img id="pv" alt="편지 미리보기">
+  </div>
+
+  <button class="btn" id="mk">편지 링크 만들기</button>
+
+  <div class="card" id="out" hidden style="margin-top:14px">
+    <label class="f" id="outlabel">보낼 링크</label>
+    <div class="linkbox" id="lk"></div>
+    <div class="count" id="lkinfo"></div>
+    <button class="btn" id="cp">링크 복사하기</button>
+    <button class="btn sub" id="sh">카톡·문자로 공유하기</button>
+    <a class="btn ghost" id="op" target="_blank" rel="noopener">받는 사람 화면 미리 보기</a>
+    <div class="warn" id="pwnote" hidden>비밀번호는 링크와 <b>다른 방법</b>(전화, 만나서, 다른 앱)으로 알려 주세요. 같은 채팅방에 같이 보내면 잠근 효과가 없어요. 비밀번호를 잊으면 아무도 열 수 없어요.</div>
+    <div class="warn" id="fw" hidden>지금은 내 컴퓨터에서 파일로 열려 있어서 이 링크는 나만 열 수 있어요. 이 HTML 파일을 웹(GitHub Pages, Netlify 등)에 올린 뒤 그 주소에서 링크를 만들어 주세요.</div>
+  </div>
+
+  <button class="btn ghost" id="selfsave">내 폰에도 이미지로 저장하기</button>
+</div>
+
+<!-- ================= 여러 편지 모으기 ================= -->
+<div id="collect" class="wrap" hidden>
+  <header>
+    <h1>생일 편지 모음집</h1>
+    <p>친구들이 미리 쓴 편지를 모아서,<br>생일 당일에 링크 하나로 한꺼번에 보내요.</p>
+  </header>
+  <div class="card">
+    <label class="f">1. 주인공 정보</label>
+    <label class="f" for="c-to">생일 주인공 이름</label>
+    <input id="c-to" type="text" maxlength="20" placeholder="예) 지수">
+    <label class="f" for="c-ti">편지함 제목</label>
+    <input id="c-ti" type="text" maxlength="30" placeholder="예) 지수의 스무살 생일 편지함">
+  </div>
+  <div class="card">
+    <label class="f">2. 친구들에게 편지 부탁하기</label>
+    <p class="desc">이 메시지를 단톡방에 보내면 친구들이 편지를 쓰고, 다 쓴 편지 링크를 나에게 보내줘요. (주인공이 없는 방에 보내세요!)</p>
+    <div class="linkbox" id="c-wlink"></div>
+    <button class="btn" id="c-wcopy">부탁 메시지 복사하기</button>
+    <button class="btn sub" id="c-wshare">카톡·문자로 공유하기</button>
+  </div>
+  <div class="card">
+    <label class="f">3. 받은 편지 링크 붙여넣기</label>
+    <p class="desc">친구들이 보낸 편지 링크를 붙여넣어 주세요. 여러 개를 한 번에 붙여넣어도 돼요. 모은 편지는 이 폰의 브라우저에 저장돼서, 나중에 다시 들어와도 그대로 있어요.</p>
+    <textarea id="c-paste" style="min-height:110px" placeholder="https://.../letter.html#l=..."></textarea>
+    <button class="btn sub" id="c-add">편지 추가하기</button>
+    <div class="count" id="c-count" style="text-align:left;margin-top:14px">모은 편지 0통</div>
+    <div id="c-list"></div>
+  </div>
+  <div class="card">
+    <label class="f" for="c-open">4. 편지함이 열리는 시간 (선택)</label>
+    <p class="desc">정해두면 링크를 미리 보내도 이 시간 전에는 편지를 열 수 없고 카운트다운만 보여요. 비워두면 바로 열려요.</p>
+    <input id="c-open" type="datetime-local">
+    <label class="check"><input type="checkbox" id="c-s" checked><span>봉투를 열면 편지 전부를 바로 저장하기</span></label>
+    <div id="c-pwopt">
+      <label class="check"><input type="checkbox" id="c-pwon"><span>비밀번호 걸기 (추천) · 링크는 미리 보내고 비밀번호는 생일에 알려주면, 그 전에는 정말로 아무도 못 열어요</span></label>
+      <div class="pwfields" id="c-pwfields" hidden>
+        <input id="c-pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호 (6자 이상, 길수록 안전)">
+        <input id="c-pwh" type="text" maxlength="40" placeholder="힌트 (선택, 누구나 볼 수 있어요)">
+      </div>
+    </div>
+  </div>
+  <button class="btn" id="c-make">모음집 링크 만들기</button>
+  <div class="card" id="c-out" hidden style="margin-top:14px">
+    <label class="f">생일 주인공에게 보낼 링크</label>
+    <div class="linkbox" id="c-lk"></div>
+    <div class="count" id="c-len"></div>
+    <button class="btn" id="c-cp">링크 복사하기</button>
+    <button class="btn sub" id="c-sh">카톡·문자로 공유하기</button>
+    <a class="btn ghost" id="c-op" target="_blank" rel="noopener">주인공 화면 미리 보기 (잠금 없이)</a>
+    <div class="warn" id="c-warn" hidden></div>
+  </div>
+  <button class="btn ghost" id="c-clear">이 폰에 모아둔 편지 모두 지우기</button>
+  <a class="btn ghost" href="#">← 내 편지 쓰러 가기</a>
+</div>
+
+<!-- ================= 받는 사람 화면 ================= -->
+<div id="viewer" hidden>
+  <div class="inapp" id="inapp" hidden>
+    <span id="inapp-msg">앱 안의 브라우저에서는 저장이 잘 안 될 수 있어요.</span>
+    <button id="ext">다른 브라우저로 열기</button>
+  </div>
+  <section class="env-stage" id="pwbox" hidden>
+    <svg class="lockico" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="28" width="40" height="30" rx="8" fill="#ec6a8f"/><path d="M21 28v-7a11 11 0 0 1 22 0v7" fill="none" stroke="#ec6a8f" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="42" r="4.5" fill="#fff"/></svg>
+    <div class="env-msg">비밀 편지가 도착했어요</div>
+    <div class="env-sub">보낸 사람이 알려준 비밀번호를 입력해 주세요</div>
+    <div class="pwcard">
+      <div class="pwhint" id="pwhint" hidden></div>
+      <input id="pwin" type="password" autocomplete="off" autocapitalize="off" placeholder="비밀번호">
+      <button class="btn" id="pwgo">편지 열기</button>
+      <div class="pwerr" id="pwerr"></div>
+    </div>
+  </section>
+  <section class="env-stage" id="stage">
+    <div class="env-msg" id="em">편지가 도착했어요</div>
+    <div class="env-sub">봉투를 눌러 열어보세요</div>
+    <div class="envelope" id="env" role="button" aria-label="편지 열기">
+      <div class="back"></div>
+      <div class="paper"></div>
+      <div class="front"></div>
+      <div class="flap"></div>
+      <svg class="seal" viewBox="0 0 58 58" aria-hidden="true">
+        <circle cx="29" cy="29" r="27" fill="#e9577f"/>
+        <circle cx="29" cy="29" r="22" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="M29 41 C26 38 17 33 17 25.5 C17 21 20.5 18.5 23.8 18.5 C26.3 18.5 28 20 29 21.8 C30 20 31.7 18.5 34.2 18.5 C37.5 18.5 41 21 41 25.5 C41 33 32 38 29 41Z" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="lockbox" id="lock" hidden><div class="cd" id="cd"></div><div class="ldate" id="ldate"></div></div>
+    <div class="env-from" id="ef"></div>
+    <div class="tap">탭해서 열기</div>
+  </section>
+  <section class="letter-stage" id="bs" hidden>
+    <h2 class="btitle" id="bt"></h2>
+    <p class="bsub" id="bsub"></p>
+    <button class="btn" id="ball">모두 저장</button>
+    <p class="tip" id="btip"></p>
+    <div id="blist"></div>
+    <button class="btn" id="ball2" style="margin-top:30px">모두 저장</button>
+    <a class="btn ghost" id="bmine" href="#">나도 편지 쓰러 가기</a>
+  </section>
+  <section class="letter-stage" id="ls" hidden>
+    <img id="li" alt="편지">
+    <button class="btn" id="sv">갤러리에 저장하기</button>
+    <p class="tip" id="tip"></p>
+    <a class="btn ghost" id="mine" href="#">나도 편지 쓰러 가기</a>
+  </section>
+  <div class="err" id="err" hidden>편지를 불러오지 못했어요.<br>링크가 잘리지 않았는지 확인해 주세요.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   설정
+   ========================================================= */
+const W = 1080;                       // 저장되는 이미지 가로 픽셀
+const SAMPLE = '생일 정말 정말 축하해!\n올 한 해도 곁에 있어줘서 고마워.\n앞으로도 웃는 날만 가득하길 바랄게.\n\n늘 응원하고 사랑해.';
+
+const FONTS = {
+  pen:   { label:'손글씨', css:'"Nanum Pen Script"', size:64 },
+  gaegu: { label:'귀여운', css:'Gaegu',              size:48, weight:700 },
+  dodum: { label:'깔끔한', css:'"Gowun Dodum"',      size:42 },
+  gothic:{ label:'고딕체', css:'"Nanum Gothic"',     size:41 },
+  batang:{ label:'명조체', css:'"Nanum Myeongjo"',   size:42 },
+  jua:   { label:'동글체', css:'Jua',                size:44 },
+  brush: { label:'붓글씨', css:'"Nanum Brush Script"', size:62 },
+  gamja: { label:'삐뚤빼뚤', css:'"Gamja Flower"',   size:50 }
+};
+const fontStr = (fo, scale=1) => `${fo.weight||400} ${Math.round(fo.size*scale)}px ${fo.css}, Jua, sans-serif`;
+
+/* =========================================================
+   그리기 도구
+   ========================================================= */
+const TAU = Math.PI*2;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+
+function heart(ctx,cx,cy,s,fill,rot=0,stroke){
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
+  ctx.beginPath();
+  ctx.moveTo(0,.45*s);
+  ctx.bezierCurveTo(-.15*s,.32*s,-.5*s,.1*s,-.5*s,-.15*s);
+  ctx.bezierCurveTo(-.5*s,-.42*s,-.12*s,-.5*s,0,-.25*s);
+  ctx.bezierCurveTo(.12*s,-.5*s,.5*s,-.42*s,.5*s,-.15*s);
+  ctx.bezierCurveTo(.5*s,.1*s,.15*s,.32*s,0,.45*s);
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke.color;ctx.lineWidth=stroke.width;ctx.lineJoin='round';ctx.stroke();}
+  ctx.restore();
+}
+function star4(ctx,x,y,r,col){
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y-r);
+  ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);
+  ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill();
+}
+function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function cylinder(ctx,cx,t,b,w,ry,col){
+  ctx.save();
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(cx-w,t);ctx.lineTo(cx-w,b);
+  ctx.ellipse(cx,b,w,ry,0,Math.PI,0,true);
+  ctx.lineTo(cx+w,t);
+  ctx.ellipse(cx,t,w,ry,0,0,Math.PI,true);
+  ctx.closePath();ctx.fill();ctx.clip();
+  const g=ctx.createLinearGradient(cx-w,0,cx+w,0);
+  g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(120,40,40,.10)');
+  ctx.fillStyle=g;ctx.fillRect(cx-w,t-ry,2*w,b-t+2*ry);
+  ctx.restore();
+}
+function drips(ctx,cx,t,w,ry,col,n,seed){
+  const r=rng(seed);ctx.fillStyle=col;
+  ctx.beginPath();ctx.ellipse(cx,t,w+2,ry,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx,t+7,w+2,ry,0,0,Math.PI);ctx.fill();
+  const dw=(2*w/n)*.62;
+  for(let i=0;i<n;i++){
+    const x=cx-w+(i+.5)*(2*w/n);
+    const k=(x-cx)/w;const yf=t+ry*Math.sqrt(Math.max(0,1-k*k))+6;
+    const len=8+r()*22;
+    ctx.fillRect(x-dw/2,t,dw,yf+len-t);
+    ctx.beginPath();ctx.arc(x,yf+len,dw/2,0,TAU);ctx.fill();
+  }
+}
+function flame(ctx,x,y,s=1){
+  const g=ctx.createRadialGradient(x,y,0,x,y,30*s);
+  g.addColorStop(0,'rgba(255,214,120,.55)');g.addColorStop(1,'rgba(255,214,120,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,30*s,0,TAU);ctx.fill();
+  ctx.fillStyle='#f7a53b';ctx.beginPath();ctx.moveTo(x,y-20*s);
+  ctx.quadraticCurveTo(x+13*s,y+2*s,x,y+11*s);ctx.quadraticCurveTo(x-13*s,y+2*s,x,y-20*s);ctx.fill();
+  ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(x,y-9*s);
+  ctx.quadraticCurveTo(x+6*s,y+3*s,x,y+8*s);ctx.quadraticCurveTo(x-6*s,y+3*s,x,y-9*s);ctx.fill();
+}
+function candle(ctx,x,base,h,col,stripe='#fff'){
+  ctx.save();
+  ctx.fillStyle=col;rrect(ctx,x-8,base-h,16,h,4);ctx.fill();ctx.clip();
+  ctx.strokeStyle=stripe;ctx.lineWidth=4;
+  for(let yy=base-h-10;yy<base+10;yy+=14){ctx.beginPath();ctx.moveTo(x-10,yy+8);ctx.lineTo(x+10,yy-4);ctx.stroke();}
+  ctx.restore();
+  ctx.strokeStyle='#6d5050';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,base-h);ctx.lineTo(x,base-h-7);ctx.stroke();
+  flame(ctx,x,base-h-20,.9);
+}
+function blossom(ctx,x,y,r,col,rot,center='#e2667e'){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.fillStyle=col;
+  for(let k=0;k<5;k++){
+    const a=k*TAU/5;
+    ctx.beginPath();ctx.ellipse(Math.cos(a)*r*.52,Math.sin(a)*r*.52,r*.5,r*.4,a,0,TAU);ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  for(let k=0;k<5;k++){const a=k*TAU/5;ctx.beginPath();ctx.ellipse(Math.cos(a)*r*.62,Math.sin(a)*r*.62,r*.2,r*.14,a,0,TAU);ctx.fill();}
+  dot(ctx,0,0,r*.2,center);
+  for(let k=0;k<6;k++){const a=k*TAU/6+.3;dot(ctx,Math.cos(a)*r*.3,Math.sin(a)*r*.3,r*.055,'#b8405e');}
+  ctx.restore();
+}
+function leaf(ctx,x,y,len,rot,col='#a8c69a'){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.5,-len*.32,len,0);ctx.quadraticCurveTo(len*.5,len*.32,0,0);ctx.fill();
+  ctx.restore();
+}
+
+/* 본문 줄바꿈: 화면 폭에 맞춰 어절 단위로 자르기 */
+function wrapText(ctx,text,maxW){
+  const out=[];
+  String(text||'').replace(/\r/g,'').split('\n').forEach(p=>{
+    if(p===''){out.push('');return;}
+    let line='';
+    for(const ch of p){
+      const test=line+ch;
+      if(ctx.measureText(test).width>maxW && line){
+        const sp=line.lastIndexOf(' ');
+        if(ch!==' ' && sp>0 && line.length-sp<12){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch;}
+        else{out.push(line);line=ch===' '?'':ch;}
+      }else line=test;
+    }
+    out.push(line);
+  });
+  return out;
+}
+
+/* =========================================================
+   편지지 테마
+   ========================================================= */
+const THEMES = {
+  /* 1번 이미지: 연한 바탕 + 물결 테두리 + 풍선/가랜드/케이크/선물 */
+  pastel:{
+    label:'파스텔 파티', top:400, lineH:80, bottom:310, minLines:12,
+    textL:120, textR:960, baseOff:20, ink:'#6b5a5e', fontScale:1,
+    titleFonts:['700 100px Fredoka','100px Jua'],
+    background(ctx,H){
+      ctx.fillStyle='#f6eeeb';ctx.fillRect(0,0,W,H);
+      const x=34,y=34,w=W-68,h=H-68;
+      ctx.beginPath();
+      ctx.moveTo(x+90,y+10);
+      ctx.bezierCurveTo(x+w*.35,y-4,x+w*.65,y+18,x+w-90,y+6);
+      ctx.bezierCurveTo(x+w-20,y-2,x+w+4,y+60,x+w-6,y+140);
+      ctx.bezierCurveTo(x+w-16,y+h*.4,x+w+12,y+h*.7,x+w-2,y+h-140);
+      ctx.bezierCurveTo(x+w-8,y+h-30,x+w-60,y+h+4,x+w-130,y+h-4);
+      ctx.bezierCurveTo(x+w*.62,y+h+10,x+w*.3,y+h-16,x+120,y+h-6);
+      ctx.bezierCurveTo(x+30,y+h+2,x-2,y+h-60,x+6,y+h-150);
+      ctx.bezierCurveTo(x+16,y+h*.62,x-10,y+h*.3,x+4,y+120);
+      ctx.bezierCurveTo(x+2,y+40,x+30,y+12,x+90,y+10);
+      ctx.closePath();
+      ctx.fillStyle='#fdfcfb';ctx.fill();
+      ctx.lineWidth=7;ctx.strokeStyle='#eca4a7';ctx.stroke();
+    },
+    lines(ctx,H,n){
+      ctx.save();ctx.strokeStyle='#d6cecf';ctx.lineWidth=3;ctx.lineCap='round';ctx.setLineDash([1,9]);
+      for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(105,y);ctx.lineTo(975,y);ctx.stroke();}
+      ctx.restore();
+    },
+    decoTop(ctx,H,title){
+      ctx.save();
+      // 풍선
+      ctx.strokeStyle='#cbb9b9';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.moveTo(150,214);ctx.bezierCurveTo(140,260,190,290,178,340);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(228,240);ctx.bezierCurveTo(232,280,190,300,178,340);ctx.stroke();
+      [[150,150,52,62,'#f5a3a8'],[228,178,50,60,'#9fd3be']].forEach(([x,y,rx,ry,c])=>{
+        ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();
+        ctx.beginPath();ctx.moveTo(x-8,y+ry+8);ctx.lineTo(x+8,y+ry+8);ctx.lineTo(x,y+ry-3);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(x-rx*.38,y-ry*.35,rx*.16,ry*.26,-.5,0,TAU);ctx.fill();
+      });
+      // 가랜드
+      const p0={x:690,y:12},c={x:870,y:150},p1={x:1074,y:150};
+      const q=t=>({x:(1-t)*(1-t)*p0.x+2*(1-t)*t*c.x+t*t*p1.x,y:(1-t)*(1-t)*p0.y+2*(1-t)*t*c.y+t*t*p1.y});
+      ctx.strokeStyle='#c9a9a9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.quadraticCurveTo(c.x,c.y,p1.x,p1.y);ctx.stroke();
+      ['#f6a7b7','#f8d47c','#a6dbc6','#c8b2e6','#a6c7ec'].forEach((col,i)=>{
+        const t=.1+i*.2,a=q(t),b=q(t+.01),ang=Math.atan2(b.y-a.y,b.x-a.x);
+        ctx.save();ctx.translate(a.x,a.y);ctx.rotate(ang);
+        ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(32,0);ctx.lineTo(0,74);ctx.closePath();ctx.fill();
+        ctx.restore();
+      });
+      // 하트와 반짝이
+      heart(ctx,540,96,62,'#f49aa8');
+      star4(ctx,330,150,15,'#f7c873');star4(ctx,770,110,12,'#9fd6c2');
+      star4(ctx,300,330,11,'#b9a6e6');star4(ctx,810,335,16,'#f7c873');
+      dot(ctx,262,232,6,'#f4a0b0');dot(ctx,842,236,6,'#93bfe9');dot(ctx,410,82,5,'#9fd6c2');
+      dot(ctx,676,86,5,'#f6c36a');dot(ctx,360,370,4,'#f4a0b0');dot(ctx,740,372,4,'#b7a3e6');
+      // 제목 (글자마다 다른 파스텔 색)
+      const cols=['#f4a0b0','#f6c36a','#8fd0b8','#b7a3e6','#93bfe9','#f5a689'];
+      title=title||'';
+      let lines=[title];
+      if(title.includes(' ')&&title.length>=10){
+        const mid=title.length/2;let best=-1,bd=1e9;
+        [...title].forEach((ch,i)=>{if(ch===' '&&Math.abs(i-mid)<bd){bd=Math.abs(i-mid);best=i;}});
+        lines=[title.slice(0,best),title.slice(best+1)];
+      }
+      const f=s=>`700 ${s}px Fredoka, Jua, sans-serif`;
+      let size=lines.length===2?104:96;ctx.font=f(size);
+      while(Math.max(...lines.map(l=>ctx.measureText(l).width))>700&&size>40){size-=4;ctx.font=f(size);}
+      const lh=size*1.06,y0=lines.length===2?236:300;
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';let ci=0;
+      lines.forEach((l,li)=>{
+        let x=540-ctx.measureText(l).width/2;const y=y0+li*lh;
+        for(const ch of l){
+          if(ch!==' '){
+            ctx.fillStyle='rgba(150,90,90,.10)';ctx.fillText(ch,x+3,y+4);
+            ctx.fillStyle=cols[ci++%cols.length];ctx.fillText(ch,x,y);
+          }
+          x+=ctx.measureText(ch).width;
+        }
+      });
+      ctx.restore();
+    },
+    decoBottom(ctx,H){
+      ctx.save();
+      // 케이크
+      const cx=170,yb=H-62;
+      ctx.fillStyle='#f1e2d4';ctx.beginPath();ctx.ellipse(cx,yb+10,135,24,0,0,TAU);ctx.fill();
+      cylinder(ctx,cx,yb-95,yb,110,20,'#f6d9a6');
+      for(let i=-3;i<=3;i++)dot(ctx,cx+i*28,yb-30+Math.abs(i)*-1,7,'#f4a7b1');
+      drips(ctx,cx,yb-95,110,20,'#fff7ee',8,3);
+      cylinder(ctx,cx,yb-168,yb-95,78,15,'#fbe5c4');
+      drips(ctx,cx,yb-168,78,15,'#fff7ee',6,9);
+      for(let i=-2;i<=2;i++)dot(ctx,cx+i*26,yb-118,5.5,'#9fd3be');
+      candle(ctx,cx,yb-170,58,'#a9c9ee');
+      // 선물
+      const bx=912,gb=H-62;
+      ctx.fillStyle='#d9c4ee';rrect(ctx,bx-86,gb-140,172,140,10);ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,.05)';ctx.fillRect(bx+30,gb-140,56,140);
+      ctx.fillStyle='#e8d9f6';rrect(ctx,bx-100,gb-178,200,44,10);ctx.fill();
+      ctx.fillStyle='#f4a5b8';ctx.fillRect(bx-16,gb-178,32,178);
+      ctx.save();ctx.translate(bx,gb-182);
+      [[-1],[1]].forEach(([s])=>{
+        ctx.fillStyle='#f4a5b8';ctx.beginPath();ctx.ellipse(s*36,-16,38,22,s*-.5,0,TAU);ctx.fill();
+        ctx.fillStyle='#f9c9d4';ctx.beginPath();ctx.ellipse(s*36,-16,18,9,s*-.5,0,TAU);ctx.fill();
+      });
+      dot(ctx,0,-6,15,'#ef8fa6');ctx.restore();
+      heart(ctx,775,H-205,54,'#f49aa8',-.18);
+      heart(ctx,725,H-150,32,'#f7b8c1',.22);
+      ctx.restore();
+    }
+  },
+
+  /* 2번 이미지: 핑크 바탕 + 벚꽃 코너 + 필기체 제목 + 딸기 케이크 */
+  pink:{
+    label:'핑크 플라워', top:640, lineH:104, bottom:90, minLines:9,
+    textL:90, textR:990, baseOff:26, ink:'#7a3c4d', fontScale:1.12,
+    titleFonts:['110px Pacifico','110px Jua'],
+    background(ctx,H){
+      ctx.fillStyle='#f9d1d5';ctx.fillRect(0,0,W,H);
+      const r=rng(7);ctx.fillStyle='rgba(255,255,255,.16)';
+      for(let i=0;i<700;i++){ctx.beginPath();ctx.arc(r()*W,r()*H,r()*2+.5,0,TAU);ctx.fill();}
+    },
+    lines(ctx,H,n){
+      ctx.save();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3.5;
+      for(let i=0;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+      ctx.restore();
+    },
+    decoTop(ctx,H,title){
+      ctx.save();
+      // 하트
+      heart(ctx,330,214,128,'rgba(244,160,168,.85)',-.12);
+      heart(ctx,600,214,112,null,.22,{color:'rgba(255,255,255,.9)',width:9});
+      heart(ctx,708,388,84,'rgba(242,140,152,.85)',.1);
+      heart(ctx,555,404,40,'rgba(246,176,162,.9)',-.15);
+      // 벚꽃 코너
+      ctx.strokeStyle='#a07068';ctx.lineWidth=6;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-10,46);ctx.bezierCurveTo(120,8,260,72,480,40);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-10,40);ctx.bezierCurveTo(60,200,8,380,62,560);ctx.stroke();
+      ctx.lineWidth=3.5;
+      [[150,30,190,92],[300,52,340,8],[34,220,96,250],[40,400,4,450]].forEach(([a,b,c2,d])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c2,d);ctx.stroke();});
+      [[100,18,46,-.7],[230,64,40,.5],[380,40,44,-.5],[60,150,42,.9],[26,300,40,2.4],[72,470,44,1.2],[440,52,36,.2],[180,96,32,1.1]].forEach(([x,y,l,a])=>leaf(ctx,x,y,l,a));
+      const cols=['#f7a6b4','#fbc6ce','#f48ea3','#fdd9de'];
+      const r=rng(21);
+      [[40,40,46],[112,28,40],[182,62,44],[256,30,38],[322,66,36],[392,30,34],[452,62,28],
+       [30,118,42],[74,190,38],[22,262,40],[68,336,34],[30,410,36],[72,494,30],[40,552,24],[150,118,30],[250,110,24]]
+        .forEach(([x,y,s],i)=>blossom(ctx,x,y,s,cols[i%cols.length],r()*TAU));
+      [[205,16,10],[290,96,9],[470,30,9],[108,250,9],[16,190,8],[96,410,8],[20,500,8]].forEach(([x,y,s])=>dot(ctx,x,y,s,'#ef8aa0'));
+      // 제목
+      title=title||'';
+      const f=s=>`${s}px Pacifico, Jua, cursive`;
+      let size=104;ctx.font=f(size);
+      while(ctx.measureText(title).width>640&&size>40){size-=4;ctx.font=f(size);}
+      ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText(title,473,343);
+      ctx.fillStyle='#ea5a8c';ctx.fillText(title,470,340);
+      // 딸기 케이크
+      const cx=945;
+      ctx.fillStyle='#8b5a45';ctx.beginPath();ctx.ellipse(cx,470,132,26,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#b27b60';ctx.beginPath();ctx.ellipse(cx,461,128,23,0,0,TAU);ctx.fill();
+      cylinder(ctx,cx,352,448,108,22,'#f3a9b6');
+      for(let i=-4;i<=4;i++)dot(ctx,cx+i*24,452-Math.abs(i)*1.2,9,'#fff4f4');
+      for(let i=-3;i<=3;i++){const x=cx+i*29,y=408;ctx.fillStyle='#e2384f';ctx.beginPath();ctx.moveTo(x,y-12);ctx.quadraticCurveTo(x+13,y-10,x+9,y+4);ctx.quadraticCurveTo(x,y+15,x-9,y+4);ctx.quadraticCurveTo(x-13,y-10,x,y-12);ctx.fill();dot(ctx,x-3,y-2,1.6,'#ffd2d2');dot(ctx,x+3,y+3,1.6,'#ffd2d2');}
+      drips(ctx,cx,352,108,22,'#fff6f6',9,5);
+      cylinder(ctx,cx,276,352,80,17,'#f8c1cb');
+      for(let i=-2;i<=2;i++)dot(ctx,cx+i*30,326,8,'#e2384f');
+      drips(ctx,cx,276,80,17,'#fff6f6',7,12);
+      [[-50,272],[-25,264],[0,280],[25,264],[50,272]].forEach(([dx,by],i)=>candle(ctx,cx+dx,by,56,i%2?'#ffffff':'#f37f9d',i%2?'#f37f9d':'#fff'));
+      ctx.restore();
+    },
+    decoBottom(){}
+  }
+};
+
+/* ---------- 추가 그리기 도구 ---------- */
+function splitTitle(title,minLen=10){
+  title=title||'';
+  if(!(title.includes(' ')&&title.length>=minLen))return [title];
+  const mid=title.length/2;let best=-1,bd=1e9;
+  [...title].forEach((ch,i)=>{if(ch===' '&&Math.abs(i-mid)<bd){bd=Math.abs(i-mid);best=i;}});
+  return [title.slice(0,best),title.slice(best+1)];
+}
+function fitSize(ctx,lines,fn,size,maxW,min=34){ctx.font=fn(size);while(Math.max(...lines.map(l=>ctx.measureText(l).width))>maxW&&size>min){size-=3;ctx.font=fn(size);}return size;}
+function star5(ctx,x,y,R,col,rot=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore();}
+function hpath(ctx,s){ctx.beginPath();ctx.moveTo(0,.45*s);ctx.bezierCurveTo(-.15*s,.32*s,-.5*s,.1*s,-.5*s,-.15*s);ctx.bezierCurveTo(-.5*s,-.42*s,-.12*s,-.5*s,0,-.25*s);ctx.bezierCurveTo(.12*s,-.5*s,.5*s,-.42*s,.5*s,-.15*s);ctx.bezierCurveTo(.5*s,.1*s,.15*s,.32*s,0,.45*s);ctx.closePath();}
+function patternHeart(ctx,x,y,s,base,rot,draw){ctx.save();ctx.translate(x,y);ctx.rotate(rot);hpath(ctx,s);ctx.fillStyle=base;ctx.fill();ctx.clip();draw(s);ctx.restore();}
+function ball(ctx,x,y,rx,ry,col,sx,sy,strCol='#b9aaa6'){
+  if(sx!=null){ctx.strokeStyle=strCol;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,y+ry+8);const k=(sy-y-ry)*.45;ctx.bezierCurveTo(x-18,y+ry+k,sx+18,sy-k,sx,sy);ctx.stroke();}
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-9,y+ry+10);ctx.lineTo(x+9,y+ry+10);ctx.lineTo(x,y+ry-3);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(x-rx*.38,y-ry*.36,rx*.15,ry*.25,-.5,0,TAU);ctx.fill();
+}
+function qpt(p0,c,p1,t){return{x:(1-t)*(1-t)*p0.x+2*(1-t)*t*c.x+t*t*p1.x,y:(1-t)*(1-t)*p0.y+2*(1-t)*t*c.y+t*t*p1.y};}
+function textOnCurve(ctx,text,p0,c,p1,fn,size,colors,opt={}){
+  const N=200,pts=[],cum=[0];
+  for(let i=0;i<=N;i++)pts.push(qpt(p0,c,p1,i/N));
+  for(let i=1;i<=N;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+  const L=cum[N],chars=[...(text||'')],gap=opt.gap??.18;let ws,total;
+  const measure=()=>{ctx.font=fn(size);ws=chars.map(ch=>ctx.measureText(ch).width*(1+gap));total=ws.reduce((a,b)=>a+b,0);};
+  measure();while(total>L*.96&&size>30){size-=3;measure();}
+  let s=(L-total)/2,ci=0;
+  const at=d=>{let i=cum.findIndex(v=>v>=d);if(i<1)i=1;const t=(d-cum[i-1])/((cum[i]-cum[i-1])||1),a=pts[i-1],b=pts[i];return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,ang:Math.atan2(b.y-a.y,b.x-a.x)};};
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  chars.forEach((ch,i)=>{const mid=s+ws[i]/2;s+=ws[i];if(ch===' ')return;const p=at(mid);
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang+(opt.wobble?(i%2?.09:-.07):0));
+    if(opt.shadow){ctx.fillStyle=opt.shadow;ctx.fillText(ch,3,4);}
+    ctx.fillStyle=colors[ci++%colors.length];ctx.fillText(ch,0,0);ctx.restore();});
+}
+function flagLine(ctx,p0,c,p1,n,w,h,fill,strCol){
+  ctx.strokeStyle=strCol;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.quadraticCurveTo(c.x,c.y,p1.x,p1.y);ctx.stroke();
+  for(let i=0;i<n;i++){const t=(i+.5)/n,a=qpt(p0,c,p1,t),b=qpt(p0,c,p1,t+.01),ang=Math.atan2(b.y-a.y,b.x-a.x);
+    ctx.save();ctx.translate(a.x,a.y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(-w/2,0);ctx.lineTo(w/2,0);ctx.lineTo(0,h);ctx.closePath();fill(i,w,h);ctx.restore();}
+}
+function ruffle(ctx,x,y,r,col,inner){
+  [[1,col,12],[.68,inner,9],[.38,col,6]].forEach(([k,c,n],j)=>{ctx.fillStyle=c;for(let i=0;i<n;i++){const a=i*TAU/n+j*.3;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*k*.6,y+Math.sin(a)*r*k*.6,r*k*.44,0,TAU);ctx.fill();}});
+  dot(ctx,x,y,r*.16,inner);
+}
+function cylPath(ctx,cx,t,b,w,ry){ctx.beginPath();ctx.moveTo(cx-w,t);ctx.lineTo(cx-w,b);ctx.ellipse(cx,b,w,ry,0,Math.PI,0,true);ctx.lineTo(cx+w,t);ctx.ellipse(cx,t,w,ry,0,0,Math.PI,true);ctx.closePath();}
+function rrPoint(x,y,w,h,r,d){
+  const sw=w-2*r,sh=h-2*r,a=Math.PI*r/2;
+  const segs=[['L',sw,x+r,y,1,0,0,-1],['A',a,x+w-r,y+r,-Math.PI/2],['L',sh,x+w,y+r,0,1,1,0],['A',a,x+w-r,y+h-r,0],['L',sw,x+w-r,y+h,-1,0,0,1],['A',a,x+r,y+h-r,Math.PI/2],['L',sh,x,y+h-r,0,-1,-1,0],['A',a,x+r,y+r,Math.PI]];
+  for(const s of segs){if(d<=s[1]){if(s[0]==='L')return[s[2]+s[4]*d,s[3]+s[5]*d,s[6],s[7]];const g=s[4]+d/r;return[s[2]+Math.cos(g)*r,s[3]+Math.sin(g)*r,Math.cos(g),Math.sin(g)];}d-=s[1];}
+  return[x+r,y,0,-1];
+}
+function wavyPaper(ctx,x,y,w,h,r,amp,step){
+  const P=2*(w-2*r)+2*(h-2*r)+2*Math.PI*r,N=Math.round(P/5);ctx.beginPath();
+  for(let i=0;i<N;i++){const d=i/N*P,[px,py,nx,ny]=rrPoint(x,y,w,h,r,d),o=amp*Math.sin(d/step*TAU)+amp*.45*Math.sin(d/(step*3.1)*TAU+1);i?ctx.lineTo(px+nx*o,py+ny*o):ctx.moveTo(px+nx*o,py+ny*o);}
+  ctx.closePath();
+}
+function bear(ctx,cx,by){
+  const fur='#c99468',fur2='#b47f55',light='#f2dcc0',dark='#3b2a22';
+  const el=(x,y,rx,ry,c,rot=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,TAU);ctx.fill();};
+  el(cx-48,by-30,38,30,fur);el(cx+48,by-30,38,30,fur);
+  el(cx,by-115,82,92,fur);el(cx,by-100,52,60,light);
+  el(cx-48,by-26,20,15,light);el(cx+48,by-26,20,15,light);
+  el(cx-82,by-150,24,52,fur2,.9);
+  el(cx-62,by-318,32,32,fur);el(cx+62,by-318,32,32,fur);el(cx-62,by-318,17,17,'#e7b48e');el(cx+62,by-318,17,17,'#e7b48e');
+  el(cx,by-262,92,82,fur);el(cx,by-238,42,32,light);
+  dot(ctx,cx-34,by-276,8,dark);dot(ctx,cx+34,by-276,8,dark);dot(ctx,cx-31,by-279,2.5,'#fff');dot(ctx,cx+37,by-279,2.5,'#fff');
+  el(cx,by-250,11,8,dark);
+  ctx.strokeStyle=dark;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,by-242);ctx.quadraticCurveTo(cx-6,by-226,cx-16,by-229);ctx.moveTo(cx,by-242);ctx.quadraticCurveTo(cx+6,by-226,cx+16,by-229);ctx.stroke();
+  el(cx-62,by-244,16,10,'rgba(240,130,140,.45)');el(cx+62,by-244,16,10,'rgba(240,130,140,.45)');
+  ctx.save();ctx.translate(cx-42,by-332);ctx.rotate(-.35);ctx.fillStyle='#8fb2ea';ctx.beginPath();ctx.moveTo(-40,10);ctx.lineTo(40,10);ctx.lineTo(0,-95);ctx.closePath();ctx.fill();
+  [[-14,-8],[12,-34],[-3,-60],[20,-2]].forEach(([x,y])=>dot(ctx,x,y,5,'#fff'));dot(ctx,0,-98,13,'#f8d34a');ctx.restore();
+  el(cx+82,by-175,24,54,fur2,-.75);
+}
+function bouquet(ctx,by){
+  [[100,by-330,95,-2.5],[330,by-370,95,-.6],[70,by-230,85,2.9],[370,by-250,85,.15],[200,by-440,85,-1.7],[280,by-180,70,.9]].forEach(([x,y,l,a])=>leaf(ctx,x,y,l,a,'#6db24f'));
+  ctx.fillStyle='#f6e5ae';ctx.beginPath();ctx.moveTo(105,by-245);ctx.lineTo(385,by-205);ctx.lineTo(232,by-25);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ecd38a';ctx.beginPath();ctx.moveTo(250,by-225);ctx.lineTo(385,by-205);ctx.lineTo(232,by-25);ctx.closePath();ctx.fill();
+  const O=['#f9a63a','#ef8a26'],Y=['#fcd34d','#f3b52b'],P=['#f6a5c1','#ec7ea5'];
+  [[150,by-380,64,O],[265,by-410,58,Y],[355,by-330,60,O],[115,by-285,58,P],[232,by-300,54,Y],[345,by-238,52,P],[185,by-210,50,O],[300,by-160,40,Y]].forEach(([x,y,r,c])=>ruffle(ctx,x,y,r,c[0],c[1]));
+  ctx.save();ctx.translate(240,by-310);ctx.rotate(-.18);ctx.fillStyle='#e65a3e';rrect(ctx,-115,-52,230,104,12);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;rrect(ctx,-104,-42,208,84,8);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='700 36px Fredoka, Jua, sans-serif';ctx.textAlign='center';ctx.fillText('HAPPY',0,-6);ctx.fillText('BIRTHDAY',0,32);ctx.restore();
+  ctx.strokeStyle='#ef6a2e';ctx.lineWidth=9;ctx.lineCap='round';
+  ctx.beginPath();ctx.ellipse(205,by-80,32,18,-.5,0,TAU);ctx.stroke();ctx.beginPath();ctx.ellipse(262,by-84,32,18,.5,0,TAU);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(233,by-80);ctx.quadraticCurveTo(205,by-35,180,by-12);ctx.moveTo(233,by-80);ctx.quadraticCurveTo(268,by-35,292,by-8);ctx.stroke();
+  dot(ctx,233,by-82,12,'#ef6a2e');
+}
+function bow(ctx,cx,cy){
+  const c1='#9dbdea',c2='#5f8bd2';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const tail=(s)=>{ctx.beginPath();ctx.moveTo(cx+s*8,cy+4);ctx.bezierCurveTo(cx+s*60,cy+32,cx+s*110,cy+8,cx+s*150,cy+22);ctx.bezierCurveTo(cx+s*178,cy+32,cx+s*200,cy+28,cx+s*218,cy+18);
+    ctx.moveTo(cx+s*6,cy+6);ctx.bezierCurveTo(cx+s*30,cy+40,cx+s*(s<0?24:40),cy+68,cx+s*(s<0?52:72),cy+(s<0?92:84));};
+  [[-1],[1]].forEach(([s])=>{ctx.strokeStyle=c2;ctx.lineWidth=13;tail(s);ctx.stroke();ctx.strokeStyle=c1;ctx.lineWidth=8;tail(s);ctx.stroke();});
+  ctx.fillStyle=c1;ctx.strokeStyle=c2;ctx.lineWidth=3.5;
+  [[-1],[1]].forEach(([s])=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.bezierCurveTo(cx+s*40,cy-62,cx+s*112,cy-40,cx+s*86,cy-4);ctx.bezierCurveTo(cx+s*70,cy+16,cx+s*30,cy+10,cx,cy);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+s*14,cy-6);ctx.quadraticCurveTo(cx+s*46,cy-30,cx+s*70,cy-14);ctx.stroke();});
+  ctx.beginPath();ctx.ellipse(cx,cy,15,13,0,0,TAU);ctx.fillStyle=c2;ctx.fill();ctx.restore();
+}
+function cakeOutline(ctx,cx,by){
+  ctx.save();ctx.strokeStyle='#3a3a3a';ctx.lineWidth=4;ctx.lineJoin='round';ctx.lineCap='round';ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.ellipse(cx,by,124,22,0,0,TAU);ctx.fill();ctx.stroke();
+  cylPath(ctx,cx,by-95,by-8,100,20);ctx.fill();ctx.stroke();
+  ctx.beginPath();for(let i=0;i<=20;i++){const x=cx-100+i*10,k=(x-cx)/100,y=by-95+20*Math.sqrt(Math.max(0,1-k*k))+(i%2?12:2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+  cylPath(ctx,cx,by-160,by-95,68,14);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,by-160,68,14,0,0,TAU);ctx.fill();ctx.stroke();
+  [-40,-20,0,20,40].forEach((dx,i)=>{const x=cx+dx,b=by-158+(i%2?-5:3);ctx.beginPath();ctx.rect(x-5,b-46,10,46);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,b-50);ctx.quadraticCurveTo(x+9,b-60,x,b-75);ctx.quadraticCurveTo(x-9,b-60,x,b-50);ctx.stroke();});
+  ctx.restore();
+}
+function curl(ctx,x,y,dir){ctx.beginPath();for(let t=0;t<=Math.PI*3.2;t+=.1){const r=3+t*3.4,px=x+dir*Math.cos(t+Math.PI)*r*-1,py=y-Math.sin(t)*r;t?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();}
+
+/* ---------- 새 편지지 6종 ---------- */
+Object.assign(THEMES,{
+  /* 별 테두리 + 꽃다발 */
+  stars:{
+    label:'꽃다발', defaultTitle:'HAPPY BIRTHDAY', top:400, lineH:80, bottom:380, minLines:11,
+    textL:150, textR:930, baseOff:20, ink:'#5e4a4c', fontScale:1, titleFonts:['700 100px Fredoka'],
+    background(ctx,H){
+      ctx.fillStyle='#fdfcfc';ctx.fillRect(0,0,W,H);
+      const m=32,cx=Math.round((W-2*m)/54),cy=Math.round((H-2*m)/54),sx=(W-2*m)/cx,sy=(H-2*m)/cy;
+      for(let i=0;i<=cx;i++){star5(ctx,m+i*sx,m,11,'#b4453d',i*.4);star5(ctx,m+i*sx,H-m,11,'#b4453d',i*.7);}
+      for(let i=1;i<cy;i++){star5(ctx,m,m+i*sy,11,'#b4453d',i*.5);star5(ctx,W-m,m+i*sy,11,'#b4453d',i*.3);}
+    },
+    lines(ctx,H,n){ctx.save();ctx.strokeStyle='#e6c4c8';ctx.lineWidth=2.5;for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(140,y);ctx.lineTo(940,y);ctx.stroke();}
+      const H0=this.top+n*this.lineH;for(let k=1;k<=3;k++){const y=H0+k*80;if(y<H-70){ctx.beginPath();ctx.moveTo(480,y);ctx.lineTo(940,y);ctx.stroke();}}ctx.restore();},
+    decoTop(ctx,H,title){
+      ctx.save();
+      const r=rng(33),cc=['#f5a623','#7cb6ea','#ef5b8a','#58b86a','#f7d046'];
+      for(let i=0;i<16;i++){const x=i<8?190+r()*120:770+r()*170,y=90+r()*230;ctx.save();ctx.translate(x,y);ctx.rotate(r()*TAU);ctx.fillStyle=cc[i%5];ctx.fillRect(-9,-4,18,8);ctx.restore();}
+      ctx.fillStyle='#78b3ea';ctx.beginPath();ctx.moveTo(872,150);ctx.lineTo(968,118);ctx.lineTo(950,222);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#4f8fd0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(920,134);ctx.lineTo(958,170);ctx.stroke();
+      ctx.strokeStyle='#e8735a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(872,150);ctx.bezierCurveTo(840,120,880,90,850,70);ctx.bezierCurveTo(830,58,800,70,790,52);ctx.stroke();
+      const lines=splitTitle(title,10),fn=s=>`700 ${s}px Fredoka, Jua, sans-serif`,size=fitSize(ctx,lines,fn,lines.length>1?128:110,640);
+      const cols=['#e8457c','#f2689a','#df3a6a','#f58bb0'];let ci=0;ctx.textAlign='center';
+      lines.forEach((l,li)=>{const y=(lines.length>1?222:290)+li*size*1.02;let x=540-ctx.measureText(l).width/2;
+        for(const ch of l){const w=ctx.measureText(ch).width;if(ch!==' '){ctx.save();ctx.translate(x+w/2,y);ctx.rotate(ci%2?.05:-.05);ctx.fillStyle=cols[ci++%4];ctx.fillText(ch,0,0);ctx.restore();}x+=w;}});
+      ctx.restore();
+    },
+    decoBottom(ctx,H){ctx.save();ctx.translate(34,0);bouquet(ctx,H-50);ctx.restore();}
+  },
+
+  /* 크림 바탕 + 가랜드 + 곰돌이 */
+  bear:{
+    label:'곰돌이 풍선', defaultTitle:'HAPPY BIRTHDAY', top:300, lineH:80, bottom:500, minLines:12,
+    textL:120, textR:900, baseOff:20, ink:'#5e4a44', fontScale:1, titleFonts:['700 100px Fredoka'],
+    background(ctx,H){ctx.fillStyle='#f6f1e6';ctx.fillRect(0,0,W,H);},
+    lines(ctx,H,n){ctx.save();ctx.strokeStyle='#dda5aa';ctx.lineWidth=2.5;for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(980,y);ctx.stroke();}ctx.restore();},
+    decoTop(ctx){
+      ctx.save();
+      flagLine(ctx,{x:-20,y:4},{x:540,y:80},{x:1100,y:4},7,140,175,(i,w,h)=>{
+        const g=ctx.createLinearGradient(0,0,0,h);
+        if(i%2===0){g.addColorStop(0,'#f8c6da');g.addColorStop(1,'#f2a8c6');ctx.fillStyle=g;ctx.fill();ctx.save();ctx.clip();const r=rng(i+3);for(let k=0;k<26;k++)dot(ctx,(r()-.5)*w,r()*h,3+r()*4,'rgba(255,255,255,.85)');ctx.restore();}
+        else{g.addColorStop(0,'#b9c6f2');g.addColorStop(1,'#98a9ea');ctx.fillStyle=g;ctx.fill();}
+      },'#a5b7e8');
+      ctx.restore();
+    },
+    decoBottom(ctx,H,title){
+      ctx.save();
+      const hx=949,hy=H-254;
+      ball(ctx,1020,H-400,46,56,'#a9cdf0',hx,hy);ball(ctx,985,H-520,52,62,'#c9b4ec',hx,hy);
+      ball(ctx,880,H-480,52,62,'#f9df86',hx,hy);ball(ctx,960,H-378,50,60,'#f5a9c0',hx,hy);
+      bear(ctx,830,H-40);
+      star4(ctx,700,H-470,18,'#a8434e');star4(ctx,742,H-520,10,'#a8434e');star4(ctx,1046,H-250,16,'#a8434e');
+      ball(ctx,75,H-330,34,40,'#f8d34a',95,H-215);ball(ctx,560,H-335,34,40,'#9bd46a',540,H-215);
+      star4(ctx,150,H-360,10,'#f6c343');star4(ctx,600,H-240,9,'#f6c343');star4(ctx,40,H-150,9,'#f6c343');
+      const lines=splitTitle(title,10),fn=s=>`700 ${s}px Fredoka, Jua, sans-serif`,size=fitSize(ctx,lines,fn,96,480);
+      const cols=['#e8423c','#f6b52c','#4fb35a','#3b8de0','#9b59d0'];let ci=0;ctx.textAlign='left';
+      lines.forEach((l,li)=>{const y=(lines.length>1?H-200:H-130)+li*size*1.08;let x=310-ctx.measureText(l).width/2;
+        for(const ch of l){const w=ctx.measureText(ch).width;if(ch!==' '){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillText(ch,x+3,y+4);ctx.fillStyle=cols[ci++%5];ctx.fillText(ch,x,y);dot(ctx,x+w*.3,y-size*.55,size*.06,'rgba(255,255,255,.75)');}x+=w;}});
+      ctx.restore();
+    }
+  },
+
+  /* 연회색 + 무지개 제목 + 점선 */
+  simple:{
+    label:'심플 레인보우', defaultTitle:'HAPPY BIRTHDAY', top:380, lineH:80, bottom:140, minLines:14,
+    textL:110, textR:970, baseOff:20, ink:'#555', fontScale:1, titleFonts:['500 100px Fredoka'],
+    background(ctx,H){ctx.fillStyle='#f6f6f6';ctx.fillRect(0,0,W,H);},
+    lines(ctx,H,n){ctx.save();ctx.strokeStyle='#c4c4c4';ctx.lineWidth=2;ctx.setLineDash([7,6]);for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(980,y);ctx.stroke();}ctx.restore();},
+    decoTop(ctx,H,title){
+      ctx.save();const t=title||'',fn=s=>`500 ${s}px Fredoka, Jua, sans-serif`,size=fitSize(ctx,[t],fn,86,780);
+      const cols=['#f0a93b','#e9546b','#9b6bd3','#4aa3df','#58b86a','#f4c53f','#ef7f3a','#e46aa8'];let ci=0,x=540-ctx.measureText(t).width/2;ctx.textAlign='left';
+      for(const ch of t){if(ch!==' '){ctx.fillStyle=cols[ci++%cols.length];ctx.fillText(ch,x,250);}x+=ctx.measureText(ch).width;}
+      ctx.restore();
+    },
+    decoBottom(){}
+  },
+
+  /* 아이보리 + 파란 리본 + 사선 테두리 */
+  ribbon:{
+    label:'블루 리본', defaultTitle:'', top:270, lineH:78, bottom:130, minLines:15,
+    topFor:d=>d.ti?340:270,
+    textL:165, textR:915, baseOff:20, ink:'#3f5a85', fontScale:1, titleFonts:['64px "Gowun Batang"'],
+    background(ctx,H){
+      ctx.fillStyle='#f6f3e6';ctx.fillRect(0,0,W,H);
+      const m=48;ctx.lineWidth=5;ctx.lineCap='round';let i=0;
+      const seg=(a,b,c,d)=>{ctx.strokeStyle=(i++%2)?'#a9c4ea':'#7299d8';ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
+      for(let x=m;x<=W-m;x+=22){seg(x-5,m-6,x+5,m+6);seg(x-5,H-m-6,x+5,H-m+6);}
+      for(let y=m+22;y<=H-m-22;y+=22){seg(m-6,y-5,m+6,y+5);seg(W-m-6,y-5,W-m+6,y+5);}
+    },
+    lines(ctx,H,n){ctx.save();ctx.strokeStyle='#a9c3ea';ctx.lineWidth=2.5;for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(150,y);ctx.lineTo(930,y);ctx.stroke();}ctx.restore();},
+    decoTop(ctx,H,title){
+      ctx.save();bow(ctx,540,140);
+      if(title){const fn=s=>`${s}px "Gowun Batang", serif`;fitSize(ctx,[title],fn,62,700);ctx.textAlign='center';ctx.fillStyle='#5f8bd2';ctx.fillText(title,540,300);}
+      ctx.restore();
+    },
+    decoBottom(){}
+  },
+
+  /* 흰 종이 + 선으로 그린 케이크 */
+  sketch:{
+    label:'라인 드로잉', defaultTitle:'Happy Birthday', top:410, lineH:74, bottom:150, minLines:14,
+    topFor:d=>splitTitle(d.ti,5).length===1&&d.ti?480:410,
+    textL:130, textR:950, baseOff:18, ink:'#3a3a3a', fontScale:1, titleFonts:['100px Pacifico'],
+    background(ctx,H){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);},
+    lines(ctx,H,n){ctx.save();ctx.strokeStyle='#bdbdbd';ctx.lineWidth=2;for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(120,y);ctx.lineTo(960,y);ctx.stroke();}ctx.restore();},
+    decoTop(ctx,H,title){
+      ctx.save();cakeOutline(ctx,540,340);
+      const parts=splitTitle(title,5),fn=s=>`${s}px Pacifico, Jua, cursive`;
+      ctx.strokeStyle='#3a3a3a';ctx.lineWidth=3;ctx.lineJoin='round';ctx.fillStyle='#fff';
+      if(parts.length===2){
+        let s1=fitSize(ctx,[parts[0]],fn,84,290);const w1=ctx.measureText(parts[0]).width;
+        ctx.save();ctx.translate(410,268);ctx.rotate(-.1);ctx.textAlign='right';ctx.fillText(parts[0],0,0);ctx.strokeText(parts[0],0,0);ctx.restore();
+        curl(ctx,410-w1*Math.cos(.1)-28,268+w1*Math.sin(.1)-6,-1);
+        fitSize(ctx,[parts[1]],fn,84,300);const w2=ctx.measureText(parts[1]).width;
+        ctx.save();ctx.translate(672,250);ctx.rotate(.1);ctx.textAlign='left';ctx.fillText(parts[1],0,0);ctx.strokeText(parts[1],0,0);ctx.restore();
+        curl(ctx,672+w2*Math.cos(.1)+26,250+w2*Math.sin(.1)-8,1);
+      }else if(title){fitSize(ctx,[title],fn,80,760);ctx.textAlign='center';ctx.fillText(title,540,450);ctx.strokeText(title,540,450);}
+      ctx.restore();
+    },
+    decoBottom(){}
+  },
+
+  /* 노란 바탕 + 물결 종이 + 풍선 프레임 */
+  frame:{
+    label:'풍선 프레임', defaultTitle:'HAPPY BIRTHDAY', top:262, lineH:78, bottom:300, minLines:13,
+    textL:220, textR:865, baseOff:20, ink:'#5b5048', fontScale:.95, titleFonts:['600 100px Fredoka'],
+    background(ctx,H){
+      ctx.fillStyle='#f9ebc6';ctx.fillRect(0,0,W,H);
+      wavyPaper(ctx,110,95,860,H-215,80,12,150);ctx.fillStyle='#fdfcf9';ctx.fill();
+    },
+    lines(ctx,H,n){ctx.save();ctx.strokeStyle='#d6d6d6';ctx.lineWidth=2.2;for(let i=1;i<=n;i++){const y=this.top+i*this.lineH;ctx.beginPath();ctx.moveTo(210,y);ctx.lineTo(875,y);ctx.stroke();}ctx.restore();},
+    decoTop(ctx,H,title){
+      ctx.save();
+      star5(ctx,44,40,28,'#9fd8c5',.2);ball(ctx,82,78,62,72,'#b8cdef');ball(ctx,188,82,52,62,'#f8cf55');
+      ball(ctx,58,215,36,42,'#f7b6b4');star5(ctx,232,196,16,'#f0c04a');dot(ctx,30,310,8,'#f2a0a8');dot(ctx,62,370,6,'#c8a8e0');
+      star4(ctx,700,58,26,'#f6a85b');star5(ctx,1048,48,34,'#f6cd5a',.3);
+      ctx.strokeStyle='#c9b6b0';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(905,140);ctx.bezierCurveTo(890,190,925,215,910,262);ctx.stroke();
+      heart(ctx,900,82,128,'#f48aa6',.12);
+      patternHeart(ctx,1010,190,140,'#fde3ea',.35,s=>{ctx.strokeStyle='rgba(240,150,175,.8)';ctx.lineWidth=s*.08;for(let k=-s;k<=s;k+=s*.17){ctx.beginPath();ctx.moveTo(k,-s);ctx.lineTo(k,s);ctx.stroke();ctx.beginPath();ctx.moveTo(-s,k);ctx.lineTo(s,k);ctx.stroke();}});
+      dot(ctx,1050,360,8,'#f2a0a8');dot(ctx,1040,425,6,'#9fd8c5');dot(ctx,1055,560,7,'#f0c04a');
+      textOnCurve(ctx,title,{x:190,y:210},{x:520,y:130},{x:845,y:212},s=>`600 ${s}px Fredoka, Jua, sans-serif`,74,['#c9a24a','#9c7a3c','#b98d4e'],{wobble:true});
+      ctx.restore();
+    },
+    decoBottom(ctx,H,title){
+      ctx.save();
+      ball(ctx,105,H-345,72,84,'#8797c0');heart(ctx,82,H-375,28,'#fff');heart(ctx,132,H-325,22,'#fff');heart(ctx,92,H-300,18,'#fff');
+      patternHeart(ctx,105,H-105,190,'#f58aa4',-.2,s=>{for(let a=-s;a<=s;a+=s*.2)for(let b=-s;b<=s;b+=s*.2)dot(ctx,a+((Math.round(b/(s*.2))%2)?s*.1:0),b,s*.035,'#fff');});
+      star5(ctx,40,H-220,18,'#9fb7e3');star4(ctx,265,H-50,22,'#f6cd5a');dot(ctx,30,H-470,7,'#f0c04a');
+      ball(ctx,915,H-150,54,63,'#a8dcc4');ball(ctx,975,H-335,70,82,'#f6b24c');ball(ctx,1045,H-230,55,66,'#f59aa8');ball(ctx,990,H-70,58,68,'#f8c55a');
+      star4(ctx,835,H-285,20,'#f6cd5a');star5(ctx,760,H-45,16,'#f6a85b');
+      textOnCurve(ctx,title,{x:205,y:H-150},{x:520,y:H-100},{x:820,y:H-160},s=>`600 ${s}px Fredoka, Jua, sans-serif`,70,['#6f8fc4','#5a7db8','#8aa6d4'],{wobble:true});
+      ctx.restore();
+    }
+  }
+});
+
+/* =========================================================
+   편지 그리기 (캔버스 → 이미지)
+   ========================================================= */
+async function loadFonts(d,th,fo){
+  const text=[d.ti,d.to,d.b,d.f,d.d,'To. From. 0123456789'].join(' ');
+  const jobs=[document.fonts.load(fontStr(fo),text),document.fonts.load('100px Jua',(d.ti||'A')+text)];
+  th.titleFonts.forEach(f=>jobs.push(document.fonts.load(f,d.ti||'A')));
+  try{await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,5000))]);}catch(e){}
+}
+
+async function renderLetter(d){
+  const th=THEMES[d.t]||THEMES.pastel, fo=FONTS[d.fo]||FONTS.pen;
+  await loadFonts(d,th,fo);
+  const T=Object.create(th);if(th.topFor)T.top=th.topFor(d);
+  const cv=document.createElement('canvas'), ctx=cv.getContext('2d');
+  ctx.font=fontStr(fo,th.fontScale);
+  const rows=[];
+  if(d.to) rows.push({text:'To. '+d.to});
+  let body=wrapText(ctx,d.b,th.textR-th.textL);
+  if(body.length>MAX_ROWS)body=body.slice(0,MAX_ROWS).concat(['…']);   // 너무 긴 이미지로 폰이 멈추지 않게
+  body.forEach(t=>rows.push({text:t}));
+  if(d.d||d.f) rows.push({text:''});
+  if(d.d) rows.push({text:d.d,right:true});
+  if(d.f) rows.push({text:'From. '+d.f,right:true});
+  const n=Math.max(th.minLines,rows.length);
+  const H=T.top+n*th.lineH+th.bottom;
+  cv.width=W;cv.height=H;
+  T.background(ctx,H);
+  T.lines(ctx,H,n);
+  T.decoTop(ctx,H,d.ti);
+  ctx.save();
+  ctx.font=fontStr(fo,th.fontScale);ctx.fillStyle=th.ink;ctx.textBaseline='alphabetic';
+  rows.forEach((r,i)=>{
+    const y=T.top+(i+1)*th.lineH-th.baseOff;
+    ctx.textAlign=r.right?'right':'left';
+    ctx.fillText(r.text,r.right?th.textR:th.textL,y);
+  });
+  ctx.restore();
+  T.decoBottom(ctx,H,d.ti);
+  return cv;
+}
+
+/* =========================================================
+   링크에 편지 담기 (서버 없이 주소 # 뒤에 압축 저장)
+   ========================================================= */
+function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function pipe(bytes,ts){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ts)).arrayBuffer());}
+
+/* ---------- 보안: 크기 제한과 입력 정리 ---------- */
+const MAX_CODE=300000;      // 링크 코드 최대 길이
+const MAX_RAW=1500000;      // 압축을 푼 뒤 최대 크기 (압축 폭탄 방지)
+const MAX_LETTERS=60;       // 모음집 최대 편지 수
+const MAX_ROWS=150;         // 편지 한 장 최대 줄 수
+const KAKAO_LIMIT=60000;    // 카톡 한 메시지 안전 길이 (실제 약 65,536자)
+const LMS_LIMIT=1900;       // 문자(LMS) 약 2,000바이트
+async function inflateCapped(bytes){
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks=[];let n=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>MAX_RAW){try{reader.cancel();}catch(e){}throw new Error('too big');}chunks.push(value);}
+  const out=new Uint8Array(n);let o=0;for(const c of chunks){out.set(c,o);o+=c.length;}return out;
+}
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+function cleanLetter(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad letter');
+  return {t:own(THEMES,d.t)?d.t:'pastel',fo:own(FONTS,d.fo)?d.fo:'pen',ti:str(d.ti,40),to:str(d.to,30),b:str(d.b,3000),f:str(d.f,30),d:str(d.d,30),s:d.s?1:0};
+}
+function cleanBundle(B){
+  if(!B||!Array.isArray(B.L))throw new Error('bad bundle');
+  return {v:1,to:str(B.to,30),ti:str(B.ti,40),o:Number.isFinite(B.o)&&B.o>0?B.o:0,s:B.s?1:0,L:B.L.slice(0,MAX_LETTERS).map(cleanLetter)};
+}
+const clean=obj=>obj&&Array.isArray(obj.L)?cleanBundle(obj):cleanLetter(obj);
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function encodeLetter(obj){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){try{return 'z'+b64u(await pipe(raw,new CompressionStream('deflate-raw')));}catch(e){}}
+  return 'r'+b64u(raw);
+}
+async function decodeLetter(s){
+  if(typeof s!=='string'||s.length>MAX_CODE)throw new Error('too long');
+  if(s[0]==='e'){const e=new Error('locked');e.locked=true;throw e;}
+  const bytes=unb64u(s.slice(1));
+  const out=s[0]==='z'?await inflateCapped(bytes):bytes;
+  if(out.length>MAX_RAW)throw new Error('too big');
+  return clean(JSON.parse(new TextDecoder().decode(out)));
+}
+
+/* ---------- 보안: 비밀번호 암호화 (AES-256-GCM + PBKDF2-SHA256 60만 회) ----------
+   형식: 'e' + base64url( 힌트길이(2) | 힌트 | salt(16) | iv(12) | 암호문+인증태그 )
+   힌트는 암호화되지 않지만 인증 데이터(AAD)로 묶여 있어서 바꾸면 열리지 않아요. */
+const PBKDF2_ITER=600000;
+const canEncrypt=!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
+async function deriveKey(pw,salt){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:PBKDF2_ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptLetter(obj,pw,hint=''){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  let packed;
+  try{const z=await pipe(raw,new CompressionStream('deflate-raw'));packed=new Uint8Array(z.length+1);packed[0]=1;packed.set(z,1);}
+  catch(e){packed=new Uint8Array(raw.length+1);packed[0]=0;packed.set(raw,1);}
+  const hb=new TextEncoder().encode(String(hint).slice(0,40));
+  const header=new Uint8Array(2+hb.length);header[0]=hb.length>>8;header[1]=hb.length&255;header.set(hb,2);
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveKey(pw,salt);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:header},key,packed));
+  const all=new Uint8Array(header.length+28+ct.length);
+  all.set(header,0);all.set(salt,header.length);all.set(iv,header.length+16);all.set(ct,header.length+28);
+  return 'e'+b64u(all);
+}
+function encInfo(s){
+  if(s.length>MAX_CODE)throw new Error('too long');
+  const u=unb64u(s.slice(1)),hl=(u[0]<<8)|u[1];
+  if(u.length<2+hl+28+16)throw new Error('bad');
+  return {header:u.subarray(0,2+hl),hint:new TextDecoder().decode(u.subarray(2,2+hl)),salt:u.subarray(2+hl,18+hl),iv:u.subarray(18+hl,30+hl),ct:u.subarray(30+hl)};
+}
+async function decryptLetter(s,pw){
+  const x=encInfo(s),key=await deriveKey(pw,x.salt);
+  const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:x.iv,additionalData:x.header},key,x.ct)); // 틀리거나 조작되면 여기서 실패
+  const body=pt.subarray(1),out=pt[0]===1?await inflateCapped(body):body;
+  return clean(JSON.parse(new TextDecoder().decode(out)));
+}
+/* 받는 화면: 비밀번호가 걸려 있으면 입력받아서 풀기 */
+async function openCode(code){
+  if(code[0]!=='e')return decodeLetter(code);
+  const info=encInfo(code);
+  if(!canEncrypt)throw new Error('no crypto');
+  $('#stage').hidden=true;$('#pwbox').hidden=false;
+  if(info.hint){$('#pwhint').hidden=false;$('#pwhint').textContent='힌트: '+info.hint;}
+  setTimeout(()=>$('#pwin').focus(),300);
+  return new Promise(resolve=>{
+    const go=async()=>{
+      const pw=$('#pwin').value;if(!pw){$('#pwerr').textContent='비밀번호를 입력해 주세요';return;}
+      $('#pwgo').disabled=true;$('#pwgo').textContent='여는 중...';$('#pwerr').textContent='';
+      try{const obj=await decryptLetter(code,pw);$('#pwbox').hidden=true;$('#stage').hidden=false;resolve(obj);}
+      catch(e){$('#pwerr').textContent='비밀번호가 틀렸거나, 링크가 잘리거나 바뀌었어요.';$('#pwin').select();}
+      finally{$('#pwgo').disabled=false;$('#pwgo').textContent='편지 열기';}
+    };
+    $('#pwgo').onclick=go;$('#pwin').onkeydown=e=>{if(e.key==='Enter')go();};
+  });
+}
+
+/* =========================================================
+   저장하기 (iPhone: 공유창 → 이미지 저장 / Android·PC: 바로 다운로드)
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const UA=navigator.userAgent;
+const isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isKakao=/KAKAOTALK/i.test(UA);
+const isInApp=isKakao||/Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(UA);
+const saved={file:null,url:null};
+
+function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms);}
+
+async function prepareFile(cv,d){
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const name=`편지_${(d.to||'').replace(/[\\/:*?"<>|\s]/g,'')||'letter'}_${Date.now()}.png`;
+  saved.file=new File([blob],name,{type:'image/png'});
+  if(saved.url)URL.revokeObjectURL(saved.url);
+  saved.url=URL.createObjectURL(blob);
+}
+/* 여러 장도 한 번에: iPhone은 공유창(이미지 N개 저장), 그 외는 차례로 다운로드 */
+async function saveFiles(list){
+  list=list.filter(x=>x&&x.file);
+  if(!list.length){toast('편지를 준비하고 있어요. 잠시 후 다시 눌러 주세요');return;}
+  const files=list.map(x=>x.file);
+  const can=navigator.canShare&&navigator.canShare({files});
+  if(isIOS&&can){
+    try{await navigator.share({files});}
+    catch(e){if(e.name!=='AbortError')toast('편지 이미지를 길게 눌러 "사진 앱에 저장"을 선택해 주세요',4000);}
+    return;
+  }
+  try{
+    const dl=x=>{const a=document.createElement('a');a.href=x.url;a.download=x.file.name;document.body.appendChild(a);a.click();a.remove();};
+    dl(list[0]);list.slice(1).forEach((x,i)=>setTimeout(()=>dl(x),(i+1)*400));
+    toast(list.length>1?`편지 ${list.length}장을 저장하고 있어요. "여러 파일 다운로드"를 물으면 허용을 눌러 주세요`:'이미지를 저장했어요! 갤러리에서 확인해 보세요',4500);
+  }catch(e){
+    if(can){try{await navigator.share({files});return;}catch(_){}}
+    toast('편지 이미지를 길게 눌러 저장해 주세요',4000);
+  }
+}
+function saveImage(){return saveFiles([saved]);}
+function baseUrl(){return location.protocol==='file:'?location.href.split('#')[0].split('?')[0]:location.origin+location.pathname;}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+  toast(msg);
+}
+function setupInApp(){
+  if(!isInApp)return;
+  $('#inapp').hidden=false;
+  if(!isKakao)$('#inapp-msg').textContent='앱 안의 브라우저에서는 저장이 안 될 수 있어요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.';
+  $('#ext').hidden=!isKakao;
+  $('#ext').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);};
+}
+function tipHtml(n=1){
+  return isIOS
+    ?`공유창이 뜨면 <b>"${n>1?`이미지 ${n}개 저장`:'이미지 저장'}"</b>을 누르면 사진 앱에 저장돼요.<br>안 되면 편지를 길게 눌러 "사진 앱에 저장"을 선택하세요.`
+    :'저장한 편지는 갤러리의 <b>다운로드(Download)</b> 앨범에서 볼 수 있어요.<br>안 되면 편지를 길게 눌러 "이미지 다운로드"를 선택하세요.';
+}
+const safeName=s=>(s||'').replace(/[\\/:*?"<>|\s]/g,'');
+function fmtDate(ms){return new Date(ms).toLocaleString('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});}
+
+/* =========================================================
+   받는 사람 화면
+   ========================================================= */
+async function initViewer(code){
+  $('#viewer').hidden=false;
+  document.body.style.background='#fde4e8';
+  $('#mine').href=location.pathname;
+  let d;
+  try{d=await openCode(code);}catch(e){$('#stage').hidden=true;$('#pwbox').hidden=true;$('#err').hidden=false;return;}
+  if(d.to)$('#em').textContent=`${d.to}에게 편지가 도착했어요`;
+  if(d.f)$('#ef').textContent=`From. ${d.f}`;
+  document.title=d.to?`${d.to}에게 편지가 도착했어요`:'편지가 도착했어요';
+  $('#tip').innerHTML=tipHtml(1);
+  setupInApp();
+
+  const ready=(async()=>{
+    const cv=await renderLetter(d);
+    $('#li').src=cv.toDataURL('image/png');
+    await prepareFile(cv,d);
+  })();
+
+  let opened=false;
+  const open=async()=>{
+    if(opened)return;opened=true;
+    // 봉투를 누른 순간(사용자 터치)에 저장을 실행해야 브라우저가 허용해요
+    if(d.s&&saved.file)saveImage();
+    $('#env').classList.add('open');
+    await new Promise(r=>setTimeout(r,1150));
+    await ready;
+    $('#stage').classList.add('out');
+    await new Promise(r=>setTimeout(r,450));
+    $('#stage').hidden=true;$('#ls').hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$('#ls').classList.add('show')));
+    window.scrollTo(0,0);
+  };
+  $('#env').onclick=open;
+  $('#stage').querySelector('.tap').onclick=open;
+  $('#sv').onclick=saveImage;
+}
+
+/* =========================================================
+   편지 쓰기 화면
+   ========================================================= */
+function today(){const t=new Date();return `${t.getFullYear()}. ${String(t.getMonth()+1).padStart(2,'0')}. ${String(t.getDate()).padStart(2,'0')}`;}
+
+async function initEditor(){
+  $('#editor').hidden=false;
+  const d={t:'pastel',ti:'Happy Birthday!',to:'',b:'',f:'',d:today(),fo:'pen',s:1};
+  // 모음집 참여 링크(?to=이름&c=1)로 들어온 경우
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('to'))d.to=qp.get('to');
+  const joinMode=qp.get('c')==='1';
+  if(joinMode){
+    $('#modebar').hidden=true;$('#cnote').hidden=false;
+    $('#cnote').innerHTML=`<b>${escapeHtml((qp.get('to')||'친구').slice(0,20))}</b>님 생일 편지 모음에 참여 중이에요.<br>편지를 다 쓰고 <b>"편지 링크 만들기"</b>를 누른 뒤, 만들어진 링크를 <b>모으는 사람에게</b> 보내주세요. (주인공에게 바로 보내면 깜짝이 끝!)`;
+    $('#outlabel').textContent='모으는 사람에게 보낼 링크';
+    $('#sh').textContent='모으는 사람에게 카톡·문자로 보내기';
+    $('#op').textContent='내 편지 미리 보기';
+  }
+  // 비밀번호 옵션 (모음집 참여 때는 모으는 사람이 걸어요)
+  if(joinMode||!canEncrypt)$('#pwopt').hidden=true;
+  const pwOn=()=>!$('#pwopt').hidden&&$('#in-pwon').checked;
+  $('#in-pwon').onchange=()=>{$('#pwfields').hidden=!$('#in-pwon').checked;$('#out').hidden=true;};
+  ['#in-pw','#in-pwh'].forEach(s=>$(s).addEventListener('input',()=>{$('#out').hidden=true;}));
+  const fields={ti:'#in-ti',to:'#in-to',b:'#in-b',f:'#in-f',d:'#in-d'};
+  Object.entries(fields).forEach(([k,sel])=>{
+    const el=$(sel);el.value=d[k];
+    el.addEventListener('input',()=>{d[k]=el.value;if(k==='b')$('#cnt').textContent=`${el.value.length} / 1500`;changed();});
+  });
+  $('#in-s').onchange=e=>{d.s=e.target.checked?1:0;changed();};
+
+  // 편지지 선택
+  const themeBox=$('#themes');
+  Object.entries(THEMES).forEach(([k,th])=>{
+    const b=document.createElement('div');b.className='theme'+(k===d.t?' on':'');b.dataset.k=k;
+    b.innerHTML=`<img alt=""><div>${th.label}</div>`;
+    b.onclick=()=>{d.t=k;themeBox.querySelectorAll('.theme').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+      if(Object.values(THEMES).some(t=>t.defaultTitle===d.ti)){d.ti=th.defaultTitle;$('#in-ti').value=d.ti;}changed();};
+    themeBox.appendChild(b);
+    renderLetter({t:k,ti:th.defaultTitle,to:'소중한 너',b:SAMPLE,f:'나',d:'',fo:'pen'}).then(cv=>{b.querySelector('img').src=cv.toDataURL('image/jpeg',.7);});
+  });
+  // 글씨체 선택
+  const fontBox=$('#fonts');
+  Object.entries(FONTS).forEach(([k,fo])=>{
+    const c=document.createElement('button');c.type='button';c.className='chip'+(k===d.fo?' on':'');c.textContent=fo.label;
+    c.style.fontFamily=fo.css;c.dataset.k=k;
+    c.onclick=()=>{d.fo=k;fontBox.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.k===k));changed();};
+    fontBox.appendChild(c);
+  });
+
+  // 미리보기
+  let timer,seq=0;
+  async function preview(){
+    const my=++seq;
+    const cv=await renderLetter({...d,b:d.b||SAMPLE,to:d.to||'받는 사람',f:d.f||'보내는 사람'});
+    if(my!==seq)return;
+    $('#pv').src=cv.toDataURL('image/jpeg',.85);
+  }
+  function changed(){$('#out').hidden=true;clearTimeout(timer);timer=setTimeout(preview,250);}
+  preview();
+
+  // 링크 만들기
+  let link='';
+  $('#mk').onclick=async()=>{
+    if(!d.b.trim()){toast('편지 내용을 적어 주세요');$('#in-b').focus();return;}
+    let code;
+    if(pwOn()){
+      const pw=$('#in-pw').value;
+      if(pw.length<6){toast('비밀번호는 6자 이상으로 정해 주세요');$('#in-pw').focus();return;}
+      $('#mk').disabled=true;$('#mk').textContent='암호화하는 중...';
+      try{code=await encryptLetter(d,pw,$('#in-pwh').value);}finally{$('#mk').disabled=false;$('#mk').textContent='편지 링크 만들기';}
+    }else code=await encodeLetter(d);
+    $('#pwnote').hidden=!pwOn();
+    link=baseUrl()+'#l='+code;
+    $('#lkinfo').textContent=`링크 길이 ${link.length.toLocaleString()}자`+(link.length>LMS_LIMIT?' · 문자(LMS)는 잘릴 수 있어요. 카톡이나 iMessage로 보내 주세요':' · 카톡·문자 모두 OK');
+    $('#lk').textContent=link;$('#op').href=link;
+    $('#fw').hidden=location.protocol!=='file:';
+    $('#sh').hidden=!navigator.share;
+    $('#out').hidden=false;
+    $('#out').scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  $('#cp').onclick=()=>copyText(link,joinMode?'링크를 복사했어요. 모으는 사람에게 보내 주세요':'링크를 복사했어요. 카톡에 붙여넣어 보내 보세요');
+  $('#sh').onclick=async()=>{
+    const text=joinMode?`${d.f||'내'} 편지예요! 모음집에 넣어줘`:(d.to?`${d.to}에게 편지가 도착했어요`:'편지가 도착했어요');
+    try{await navigator.share({title:'편지가 도착했어요',text,url:link});}catch(e){}
+  };
+  $('#selfsave').onclick=async()=>{
+    if(!d.b.trim()){toast('편지 내용을 적어 주세요');return;}
+    const cv=await renderLetter(d);await prepareFile(cv,d);saveImage();
+  };
+}
+THEMES.pastel.defaultTitle='Happy Birthday!';
+THEMES.pink.defaultTitle='Happy Birthday';
+
+/* ========================================================= */
+/* =========================================================
+   여러 편지 모으기 (모으는 사람)
+   ========================================================= */
+const BOX_KEY='letterBox.v1';
+async function letterThumb(d){
+  const cv=await renderLetter(d),c=document.createElement('canvas');
+  c.width=160;c.height=Math.round(cv.height*160/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.7);
+}
+async function initCollect(){
+  $('#collect').hidden=false;
+  let st={to:'',ti:'',open:'',s:1,codes:[]};
+  try{Object.assign(st,JSON.parse(localStorage.getItem(BOX_KEY)||'{}'));}catch(e){}
+  const save=()=>{try{localStorage.setItem(BOX_KEY,JSON.stringify(st));}catch(e){}};
+  const letters=new Map(),thumbs=new Map();
+  const hideOut=()=>{$('#c-out').hidden=true;};
+  $('#c-to').value=st.to;$('#c-ti').value=st.ti;$('#c-open').value=st.open;$('#c-s').checked=!!st.s;
+
+  const writeLink=()=>baseUrl()+'?c=1'+(st.to?'&to='+encodeURIComponent(st.to):'');
+  const inviteMsg=()=>`${st.to||'친구'} 생일 편지 모으는 중이에요!\n아래 링크에서 편지를 쓰고 "편지 링크 만들기"를 누른 다음, 만들어진 링크를 저에게 보내주세요.\n${writeLink()}`;
+  const refreshInvite=()=>{$('#c-wlink').textContent=inviteMsg();};
+  ['to','ti'].forEach(k=>$('#c-'+k).addEventListener('input',e=>{st[k]=e.target.value;save();refreshInvite();hideOut();}));
+  $('#c-open').onchange=e=>{st.open=e.target.value;save();hideOut();};
+  $('#c-s').onchange=e=>{st.s=e.target.checked?1:0;save();hideOut();};
+  refreshInvite();
+  $('#c-wcopy').onclick=()=>copyText(inviteMsg(),'부탁 메시지를 복사했어요. 단톡방에 붙여넣어 주세요');
+  $('#c-wshare').hidden=!navigator.share;
+  $('#c-wshare').onclick=()=>navigator.share({text:inviteMsg()}).catch(()=>{});
+
+  let listSeq=0;
+  async function renderList(){
+    const my=++listSeq,box=$('#c-list');
+    $('#c-count').textContent=`모은 편지 ${st.codes.length}통`;
+    const frag=document.createDocumentFragment();
+    for(const [i,code] of st.codes.entries()){
+      let d=letters.get(code);
+      if(!d){try{d=await decodeLetter(code);letters.set(code,d);}catch(e){continue;}}
+      if(my!==listSeq)return;
+      const it=document.createElement('div');it.className='item';
+      it.innerHTML='<img alt=""><div class="meta"><b></b><span></span></div><div class="ops"><button data-a="up" aria-label="위로">▲</button><button data-a="down" aria-label="아래로">▼</button><button data-a="del">빼기</button></div>';
+      it.querySelector('b').textContent=d.f?`From. ${d.f}`:'(보낸 사람 없음)';
+      it.querySelector('span').textContent=`${(THEMES[d.t]||THEMES.pastel).label} · ${(d.b||'').replace(/\s+/g,' ').slice(0,30)}`;
+      it.querySelector('.ops').onclick=e=>{
+        const a=e.target.dataset.a;if(!a)return;
+        if(a==='del'){if(!confirm('이 편지를 모음집에서 뺄까요?'))return;st.codes.splice(i,1);}
+        if(a==='up'&&i>0)[st.codes[i-1],st.codes[i]]=[st.codes[i],st.codes[i-1]];
+        if(a==='down'&&i<st.codes.length-1)[st.codes[i+1],st.codes[i]]=[st.codes[i],st.codes[i+1]];
+        save();renderList();hideOut();
+      };
+      const img=it.querySelector('img');
+      if(thumbs.has(code))img.src=thumbs.get(code);
+      else letterThumb(d).then(u=>{thumbs.set(code,u);img.src=u;});
+      frag.appendChild(it);
+    }
+    if(my!==listSeq)return;
+    box.innerHTML='';box.appendChild(frag);
+  }
+  renderList();
+
+  $('#c-add').onclick=async()=>{
+    const txt=$('#c-paste').value;
+    const codes=[...txt.matchAll(/#l=([A-Za-z0-9_-]+)/g)].map(m=>m[1]);
+    // 이전에 만든 모음집 링크를 붙여넣으면 그 안의 편지도 가져와요
+    let locked=0;
+    for(const m of txt.matchAll(/#b=([A-Za-z0-9_-]+)/g)){try{const B=await decodeLetter(m[1]);for(const d of B.L||[])codes.push(await encodeLetter(d));}catch(e){if(e.locked)locked++;}}
+    if(!codes.length){toast('편지 링크를 찾지 못했어요. 링크 전체를 붙여넣어 주세요',3500);return;}
+    let added=0,dup=0,bad=0;
+    for(const c of codes){
+      if(st.codes.includes(c)){dup++;continue;}
+      try{const d=await decodeLetter(c);if(Array.isArray(d.L))throw new Error('bundle');letters.set(c,d);st.codes.push(c);added++;}catch(e){if(e.locked)locked++;else bad++;}
+    }
+    if(locked)setTimeout(()=>toast(`비밀번호가 걸린 편지 ${locked}통은 넣을 수 없어요. 비밀번호 없이 다시 만들어 달라고 해 주세요`,4500),3600);
+    save();$('#c-paste').value='';renderList();hideOut();
+    toast(`편지 ${added}통을 추가했어요`+(dup?` (이미 있는 ${dup}통 제외)`:'')+(bad?` · 잘린 링크 ${bad}개`:''),3500);
+  };
+
+  let blink='';
+  $('#c-make').onclick=async()=>{
+    if(!st.codes.length){toast('먼저 친구들의 편지를 추가해 주세요');return;}
+    const L=[];for(const c of st.codes){let d=letters.get(c);if(!d){try{d=await decodeLetter(c);}catch(e){continue;}}const {s,...rest}=d;L.push(rest);}
+    const o=st.open?new Date(st.open).getTime():0;
+    const cpw=$('#c-pwon').checked&&canEncrypt;
+    let code;
+    if(cpw){
+      const pw=$('#c-pw').value;
+      if(pw.length<6){toast('비밀번호는 6자 이상으로 정해 주세요');$('#c-pw').focus();return;}
+      $('#c-make').disabled=true;$('#c-make').textContent='암호화하는 중...';
+      try{code=await encryptLetter({v:1,to:st.to,ti:st.ti,o,s:st.s,L},pw,$('#c-pwh').value);}finally{$('#c-make').disabled=false;$('#c-make').textContent='모음집 링크 만들기';}
+    }else code=await encodeLetter({v:1,to:st.to,ti:st.ti,o,s:st.s,L});
+    blink=baseUrl()+'#b='+code;
+    $('#c-lk').textContent=blink;$('#c-op').href=blink+'~p';
+    $('#c-len').textContent=`편지 ${L.length}통 · 링크 길이 ${blink.length.toLocaleString()}자 (카톡 한도의 ${Math.max(1,Math.round(blink.length/KAKAO_LIMIT*100))}%)`+(o?` · ${fmtDate(o)}에 열려요`:' · 바로 열려요');
+    const warns=[];
+    if(location.protocol==='file:')warns.push('지금은 내 컴퓨터에서 파일로 열려 있어서 이 링크는 나만 열 수 있어요. 웹에 올린 주소에서 만들어 주세요.');
+    if(o&&o<Date.now())warns.push('열리는 시간이 이미 지났어요. 링크를 열면 바로 편지가 보여요.');
+    if(cpw)warns.push('비밀번호는 링크와 <b>다른 방법</b>으로, 열어도 되는 때(생일 당일)에 알려 주세요. 비밀번호를 잊으면 아무도 열 수 없어요.');
+    else if(o)warns.push('비밀번호 없이 시간만 걸면 잠금은 깜짝 연출용이에요. 기술을 아는 사람은 미리 내용을 볼 수 있어요.');
+    if(blink.length>KAKAO_LIMIT)warns.push('<b>카톡 메시지 한 번에 보낼 수 있는 길이(약 6만 자)를 넘어요.</b> 편지를 반씩 나눠서 모음집 2개로 만들어 보내 주세요.');
+    else if(blink.length>LMS_LIMIT)warns.push('문자(LMS)는 약 2,000자까지라 잘려요. 카톡이나 iMessage로 보내고, 보내기 전에 나에게 먼저 보내서 잘 열리는지 확인해 주세요.');
+    $('#c-warn').innerHTML=warns.join('<br>');$('#c-warn').hidden=!warns.length;
+    $('#c-sh').hidden=!navigator.share;
+    $('#c-out').hidden=false;$('#c-out').scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  // 비밀번호 옵션: 켜짐 여부와 힌트만 저장하고, 비밀번호 자체는 어디에도 저장하지 않아요
+  if(!canEncrypt)$('#c-pwopt').hidden=true;
+  $('#c-pwon').checked=!!st.pwon;$('#c-pwh').value=st.pwh||'';$('#c-pwfields').hidden=!st.pwon;
+  $('#c-pwon').onchange=e=>{st.pwon=e.target.checked?1:0;save();$('#c-pwfields').hidden=!st.pwon;hideOut();};
+  $('#c-pwh').addEventListener('input',e=>{st.pwh=e.target.value;save();hideOut();});
+  $('#c-pw').addEventListener('input',hideOut);
+  $('#c-clear').onclick=()=>{if(!confirm('이 폰에 모아둔 편지와 설정을 모두 지울까요? 되돌릴 수 없어요.'))return;localStorage.removeItem(BOX_KEY);location.reload();};
+  $('#c-cp').onclick=()=>copyText(blink,'링크를 복사했어요. 생일에 주인공에게 보내 주세요');
+  $('#c-sh').onclick=()=>navigator.share({title:'생일 편지가 도착했어요',text:st.to?`${st.to}에게 생일 편지가 도착했어요`:'생일 편지가 도착했어요',url:blink}).catch(()=>{});
+}
+
+/* =========================================================
+   모음집 받는 화면 (생일 주인공)
+   ========================================================= */
+async function initBundle(raw){
+  $('#viewer').hidden=false;document.body.style.background='#fde4e8';
+  const preview=raw.endsWith('~p'),code=preview?raw.slice(0,-2):raw;
+  let B;
+  try{B=await openCode(code);if(!Array.isArray(B.L))throw new Error('not bundle');}catch(e){$('#stage').hidden=true;$('#pwbox').hidden=true;$('#err').hidden=false;return;}
+  const L=B.L||[],n=L.length;
+  setupInApp();
+  $('#bmine').href=location.pathname;
+  const head=B.to?`${B.to}에게 ${n}통의 편지가 도착했어요`:`${n}통의 편지가 도착했어요`;
+  document.title=head;$('#em').textContent=head;
+  $('#ef').textContent=B.ti||'';
+  $('#bt').textContent=B.ti||(B.to?`${B.to}의 생일 편지함`:'생일 편지함');
+  const froms=L.map(d=>d.f).filter(Boolean);
+  $('#bsub').textContent=(froms.length?`From. ${froms.join(', ')} · `:'')+`편지 ${n}통`;
+  $('#btip').innerHTML=tipHtml(n);
+
+  // 열리는 시간 전이면 카운트다운만
+  if(!preview&&B.o&&Date.now()<B.o){
+    $('#stage .env-sub').textContent='아직은 열 수 없어요. 조금만 기다려 주세요!';
+    $('#stage .tap').hidden=true;$('#lock').hidden=false;
+    $('#ldate').textContent=`${fmtDate(B.o)}에 열려요`;
+    const tick=()=>{
+      const ms=B.o-Date.now();if(ms<=0){location.reload();return;}
+      const dd=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+      $('#cd').textContent=(dd?`D-${dd}  `:'')+[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+    };
+    tick();setInterval(tick,1000);
+    $('#env').onclick=()=>toast(`${fmtDate(B.o)}에 열 수 있어요!`);
+    return;
+  }
+
+  // 봉투가 보이는 동안 편지 이미지를 미리 만들어 두기
+  const items=[];
+  const ready=(async()=>{
+    for(const [i,d] of L.entries()){
+      const cv=await renderLetter(d);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      const name=`생일편지_${String(i+1).padStart(2,'0')}_${safeName(d.f)||'친구'}.png`;
+      items.push({d,file:new File([blob],name,{type:'image/png'}),url:URL.createObjectURL(blob)});
+    }
+  })();
+
+  let opened=false;
+  const open=async()=>{
+    if(opened)return;opened=true;
+    if(B.s&&items.length===n)saveFiles(items);
+    $('#env').classList.add('open');
+    await new Promise(r=>setTimeout(r,1150));
+    await ready;
+    const list=$('#blist');
+    items.forEach(it=>{
+      const card=document.createElement('div');card.className='bitem';
+      card.innerHTML='<div class="bfrom"></div><img alt="편지"><button class="btn sub small">이 편지만 저장</button>';
+      card.querySelector('.bfrom').textContent=it.d.f?`From. ${it.d.f}`:'편지';
+      card.querySelector('img').src=it.url;
+      card.querySelector('button').onclick=()=>saveFiles([it]);
+      list.appendChild(card);
+    });
+    ['#ball','#ball2'].forEach(s=>{$(s).textContent=`편지 ${n}장 모두 갤러리에 저장`;$(s).onclick=()=>saveFiles(items);});
+    $('#stage').classList.add('out');
+    await new Promise(r=>setTimeout(r,450));
+    $('#stage').hidden=true;$('#bs').hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$('#bs').classList.add('show')));
+    window.scrollTo(0,0);
+  };
+  $('#env').onclick=open;
+  $('#stage .tap').onclick=open;
+}
+
+function route(){
+  const h=location.hash;let m;
+  if((m=h.match(/^#l=(.+)$/)))initViewer(m[1]);
+  else if((m=h.match(/^#b=(.+)$/)))initBundle(m[1]);
+  else if(h==='#collect')initCollect();
+  else initEditor();
+}
+window.addEventListener('hashchange',()=>location.reload());
+route();
+</script>
+</body>
+</html>
